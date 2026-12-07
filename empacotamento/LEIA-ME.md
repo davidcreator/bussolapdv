@@ -1,4 +1,4 @@
-# `empacotamento/` — como o programa vira `.exe`
+# `empacotamento/` — como o programa vira `.exe` e `.msi`
 
 Guia de uso para quem instala e para quem compila: [`docs/INSTALACAO_WINDOWS.md`](../docs/INSTALACAO_WINDOWS.md).
 
@@ -7,19 +7,27 @@ Guia de uso para quem instala e para quem compila: [`docs/INSTALACAO_WINDOWS.md`
 | `bussola.spec` | receita do PyInstaller (**onedir**, executável sem console + versão com console, `upx=False`) |
 | `entrada.py` | ponto de entrada congelado: `freeze_support` + AppUserModelID; delega para `bussola_pdv.ui.entrada` |
 | `versao_info.txt` | metadados do `.exe` (produto, versão, licença); conferido por teste contra `__version__` |
-| `bussola.ico` / `bussola.png` | ícone 16→256 px, gerado do desenho da interface |
-| `gerar_icone.py` | gera o acima com QPainter + `struct` (sem Pillow, sem arquivo de terceiro) |
-| `instalador.iss` | Inno Setup 6: instala por usuário, atalhos, desinstalação preservando a base |
-| `AVISO.txt` / `LEIA-ME.txt` | textos que ficam ao lado do programa e no instalador |
-| `build_windows.ps1` | build completo (venv → testes → ícone → PyInstaller → `.zip` → `.iss`) |
+| `bussola.ico` / `bussola.png` | ícone 16→256 px, gerado do logo oficial |
+| `gerar_icone.py` | gera ícones (`.ico`, `.icns`, `.png`) e BMPs do assistente com QPainter + `struct` (sem Pillow) |
+| `instalador.iss` | Inno Setup 6 (`.exe`, UTF-8 com BOM): instala por usuário (ou todos via diálogo), atalhos, preserva a base |
+| `instalador.wxs` | WiX Toolset v5 (`.msi`): Windows Installer em pt-BR, CAB embutido, escolha de pasta, preserva a base |
+| `licenca.rtf` | aviso pré-alfa + licença GPL-2.0-or-later exibidos na tela do instalador `.msi` |
+| `AVISO.txt` / `LEIA-ME.txt` | textos que ficam ao lado do programa e no instalador (UTF-8 com BOM) |
+| `build_windows.ps1` | build completo (venv → testes → ícone → PyInstaller → `.zip` → `.exe` → `.msi` → `SHA256SUMS.txt`) |
+| `gerar_instalador.bat` | atalho de duplo clique para rodar `build_windows.ps1` sem erro de `ExecutionPolicy` |
 
 ```powershell
-python -m pip install -e ".[empacotamento]"
+# Mais simples: duplo clique em empacotamento\gerar_instalador.bat
+# Ou pelo PowerShell:
 powershell -ExecutionPolicy Bypass -File empacotamento\build_windows.ps1
 ```
 
-Saída em `dist/`: `BussolaPDV\BussolaPDV.exe`, `BussolaPDV-<versão>-win64.zip` e
-`instalador\BussolaPDV-<versão>-setup.exe`.
+Saída em `dist/`:
+- `BussolaPDV\BussolaPDV.exe` e `BussolaPDV-console.exe`
+- `BussolaPDV-<versão>-win64.zip` (portátil)
+- `instalador\BussolaPDV-<versão>-setup.exe` (Inno Setup 6)
+- `instalador\BussolaPDV-<versão>-setup.msi` (WiX Toolset v5)
+- `instalador\SHA256SUMS.txt` (hashes SHA-256)
 
 ## O que não pode faltar no bundle
 

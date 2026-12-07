@@ -35,13 +35,19 @@ def abrir_conexao(caminho: str | Path, *, somente_leitura: bool = False) -> sqli
         check_same_thread=True,
         timeout=5.0,
     )
-    conexao.row_factory = sqlite3.Row
-    for pragma, valor in PRAGMAS_OBRIGATORIOS.items():
-        if somente_leitura and pragma in {"journal_mode", "synchronous"}:
-            continue
-        conexao.execute(f"PRAGMA {pragma} = {valor}")
-    if somente_leitura:
-        conexao.execute("PRAGMA query_only = ON")
+    try:
+        conexao.row_factory = sqlite3.Row
+        for pragma, valor in PRAGMAS_OBRIGATORIOS.items():
+            if somente_leitura and pragma in {"journal_mode", "synchronous"}:
+                continue
+            conexao.execute(f"PRAGMA {pragma} = {valor}")
+        if somente_leitura:
+            conexao.execute("PRAGMA query_only = ON")
+    except BaseException:
+        # No Windows, deixar a conexão aberta após DatabaseError (ex.: arquivo
+        # corrompido) mantém o arquivo travado com WinError 32 ao tentar movê-lo.
+        conexao.close()
+        raise
     return conexao
 
 

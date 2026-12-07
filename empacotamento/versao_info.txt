@@ -1,3 +1,5 @@
+# UTF-8
+#
 # Metadados do BussolaPDV.exe (propriedades do arquivo no Windows).
 # Formato exigido pelo PyInstaller: uma expressão VSVersionInfo avaliada no build.
 # `tests/test_empacotamento.py` confere se a versão aqui bate com __version__.

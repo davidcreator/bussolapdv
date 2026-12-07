@@ -16,7 +16,11 @@ executável automático). Onedir abre rápido e o instalador empacota a pasta.
 import sys
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import (
+    collect_data_files,
+    collect_dynamic_libs,
+    collect_submodules,
+)
 
 RAIZ = Path(SPECPATH).resolve().parent  # noqa: F821 - variável do PyInstaller
 EMPACOTAMENTO = RAIZ / "empacotamento"
@@ -26,7 +30,10 @@ VERSAO = EMPACOTAMENTO / "versao_info.txt"
 analise = Analysis(  # noqa: F821
     [str(EMPACOTAMENTO / "entrada.py")],
     pathex=[str(RAIZ / "src")],
-    binaries=[],
+    binaries=[
+        # Biblioteca nativa do Argon2id (em argon2-cffi >= 21.2 fica em pacote próprio).
+        *collect_dynamic_libs("_argon2_cffi_bindings"),
+    ],
     # Ícones (SVG) e folha de estilo (QSS) são strings dentro do pacote, mas as
     # migrações do banco são arquivos .sql lidos por caminho relativo a
     # `migrador.py`. Sem esta linha o executável abre e falha em "no such table".
@@ -57,8 +64,13 @@ analise = Analysis(  # noqa: F821
         "bussola_pdv.caminhos",
         "bussola_pdv.ui.app",
         "bussola_pdv.ui.primeiro_uso",
-        # Argon2id é importado indiretamente pelo argon2-cffi.
+        # Imports tardios do Qt (impressão de cupom e ícones SVG).
+        "PySide6.QtPrintSupport",
+        "PySide6.QtSvg",
+        # Argon2id é importado indiretamente pelo argon2-cffi via cffi.
+        "_cffi_backend",
         *collect_submodules("argon2"),
+        *collect_submodules("_argon2_cffi_bindings"),
         "tzdata",
         "zoneinfo",
     ],

@@ -321,24 +321,24 @@ problemas e checklist de validação, está em
 
 ### Windows — instalador (mais simples)
 
-Baixe `BussolaPDV-<versão>-setup.exe` (ou o `.zip` portátil) nas
+Baixe `BussolaPDV-<versão>-setup.exe` (Inno Setup), `BussolaPDV-<versão>-setup.msi`
+(Windows Installer) ou o `.zip` portátil nas
 [Releases](https://github.com/davidcreator/bussolapdv/releases), execute e siga o assistente.
 Na primeira abertura o próprio programa pede o nome da loja e cria o Admin Master.
 O binário **não é assinado digitalmente**: o SmartScreen avisa na primeira execução — o guia
-explica por quê e como conferir o SHA-256.
+explica por quê e como conferir o `SHA256SUMS.txt`.
 
 Os artefatos saem do workflow [`.github/workflows/windows.yml`](.github/workflows/windows.yml)
-(runner `windows-latest`) ou do seu próprio build, em uma máquina Windows:
+(runner `windows-latest`, inclusive criando rascunho de Release ao enviar uma tag `v*`) ou do seu
+próprio build, em uma máquina Windows (ou dê duplo clique em `empacotamento\gerar_instalador.bat`):
 
 ```bat
-py -3.12 -m venv .venv
-.venv\Scripts\activate
-python -m pip install -e ".[empacotamento]"
 powershell -ExecutionPolicy Bypass -File empacotamento\build_windows.ps1
 ```
 
-Saída: `dist\BussolaPDV\BussolaPDV.exe`, `dist\BussolaPDV-<versão>-win64.zip` e
-`dist\instalador\BussolaPDV-<versão>-setup.exe` (Inno Setup 6).
+Saída: `dist\BussolaPDV\BussolaPDV.exe`, `dist\BussolaPDV-<versão>-win64.zip`,
+`dist\instalador\BussolaPDV-<versão>-setup.exe` (Inno Setup 6),
+`dist\instalador\BussolaPDV-<versão>-setup.msi` (WiX Toolset v5) e `SHA256SUMS.txt`.
 
 ### Windows — rodando do código
 
@@ -447,7 +447,8 @@ tests/             938 testes: unidade, integração com SQLite real, falhas, UI
 ferramentas/       capturas das telas, verificação de responsividade, backup externo, QR Pix e o
                    gerador do manual (gerar_manual.py + o texto em manual_conteudo.py)
 manual/index.html  manual do usuário em um arquivo só, gerado por `make manual`
-empacotamento/     PyInstaller (.spec, ícone, metadados), Inno Setup (.iss), build_windows.ps1
+empacotamento/     PyInstaller (.spec, ícones, metadados), Inno Setup (.iss), WiX v5 (.wxs),
+                   build_windows.ps1, gerar_instalador.bat e gerar_pacote.py
 docs/              análise do repositório de origem, decisões (ADRs), interface, exportação,
                    impressão, instalação no Windows, plano e capturas
 ```

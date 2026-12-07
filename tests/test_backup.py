@@ -217,10 +217,13 @@ class TestFerramentaExterna:
         ambiente = dict(os.environ)
         ambiente["PYTHONPATH"] = ""
         ambiente["PYTHONIOENCODING"] = "utf-8"
+        ambiente["PYTHONUTF8"] = "1"
         return subprocess.run(  # noqa: S603 - comando fixo, sem shell
             [sys.executable, str(EXTERNO), *args],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             cwd=cwd,
             env=ambiente,
             timeout=120,

@@ -39,7 +39,11 @@ Três caminhos possíveis. Escolha **um**:
 
 1. Baixe da página de *Releases* do repositório oficial
    (<https://github.com/davidcreator/bussolapdv/releases>) **um** destes arquivos:
-   - `BussolaPDV-<versão>-setup.exe` — instalador (recomendado);
+   - `BussolaPDV-<versão>-setup.exe` — instalador recomendado (Inno Setup 6,
+     assistente em português com escolha de pasta e atalho na Área de Trabalho);
+   - `BussolaPDV-<versão>-setup.msi` — instalador padrão Windows Installer
+     (WiX Toolset v5, também em português; ideal para instalação silenciosa em
+     lote com `msiexec /i BussolaPDV-<versão>-setup.msi /qn`);
    - `BussolaPDV-<versão>-win64.zip` — versão portátil, para rodar sem instalar
      (descompacte em uma pasta sua, por exemplo `C:\BussolaPDV`, e dê dois
      cliques em `BussolaPDV.exe`).
@@ -224,38 +228,52 @@ cópia de segurança antes** de atualizar (próxima seção).
 
 ---
 
-## Caminho C — compilar o `.exe` e o instalador
+## Caminho C — compilar o `.exe` e o `.msi`
 
 Isto gera:
 
 ```
-dist\BussolaPDV\BussolaPDV.exe              ← programa (sem janela de console)
-dist\BussolaPDV\BussolaPDV-console.exe      ← mesmo programa, com console (diagnóstico)
-dist\BussolaPDV-<versão>-win64.zip          ← versão portátil
-dist\instalador\BussolaPDV-<versão>-setup.exe ← instalador (Inno Setup 6)
+dist\BussolaPDV\BussolaPDV.exe                 ← programa (sem janela de console)
+dist\BussolaPDV\BussolaPDV-console.exe         ← mesmo programa, com console (diagnóstico)
+dist\BussolaPDV-<versão>-win64.zip             ← versão portátil
+dist\instalador\BussolaPDV-<versão>-setup.exe  ← instalador .exe (Inno Setup 6)
+dist\instalador\BussolaPDV-<versão>-setup.msi  ← instalador .msi (WiX Toolset v5)
+dist\instalador\SHA256SUMS.txt                 ← hashes SHA-256 dos artefatos
 ```
 
 ### C.1 Preparar
 
 ```bat
-py -3.12 -m venv .venv
-.venv\Scripts\activate
-python -m pip install -e ".[empacotamento]"
-winget install -e --id JRSoftware.InnoSetup     :: só para o instalador
+:: Python 3.12+ x64 (obrigatório)
+winget install -e --id Python.Python.3.12
+
+:: Para o instalador .exe (Inno Setup 6)
+winget install -e --id JRSoftware.InnoSetup
+
+:: Para o instalador .msi (WiX Toolset v5 — requer .NET SDK)
+winget install -e --id Microsoft.DotNet.SDK.8
+dotnet tool install --global wix --version 5.0.2
+wix extension add -g WixToolset.UI.wixext/5.0.2
 ```
 
-### C.2 Um comando faz tudo
+### C.2 Um clique (ou um comando) faz tudo
+
+Dê **duplo clique** em `empacotamento\gerar_instalador.bat`, ou execute no terminal:
 
 ```bat
 powershell -ExecutionPolicy Bypass -File empacotamento\build_windows.ps1
 ```
 
-O script: valida o ambiente, roda testes e lint, gera o ícone
-(`empacotamento\gerar_icone.py` → `bussola.ico`), roda o PyInstaller com
-`empacotamento\bussola.spec`, cria o `.zip` e chama o Inno Setup. Variações:
+O script detecta automaticamente o Python 3.12+ x64, cria `.venv`, instala as
+dependências, roda testes e lint, gera os ícones (`empacotamento\gerar_icone.py`),
+roda o PyInstaller (`empacotamento\bussola.spec`), cria o `.zip` portátil,
+compila o `setup.exe` (se Inno Setup 6 estiver instalado), compila o `setup.msi`
+(se WiX Toolset v5 estiver instalado) e grava `SHA256SUMS.txt`. Variações:
 
 ```bat
 powershell -ExecutionPolicy Bypass -File empacotamento\build_windows.ps1 -SemTestes
+powershell -ExecutionPolicy Bypass -File empacotamento\build_windows.ps1 -SemMsi
+powershell -ExecutionPolicy Bypass -File empacotamento\build_windows.ps1 -SemExe
 powershell -ExecutionPolicy Bypass -File empacotamento\build_windows.ps1 -SemInstalador
 ```
 
@@ -288,24 +306,39 @@ Escolhas da receita (`empacotamento\bussola.spec`), e por quê:
   `bussola_pdv/recursos` dentro do pacote. Sem essa linha o executável abre **sem logo**
   (`ui/identidade.py` procura em `sys._MEIPASS`).
 
-### C.4 Instalador com Inno Setup
+### C.4 Instaladores (`.exe` com Inno Setup e `.msi` com WiX)
+
+**Inno Setup 6 (`.exe`):**
 
 ```bat
-"%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=0.4.0 empacotamento\instalador.iss
+"%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=0.15.1 empacotamento\instalador.iss
 ```
 
-O `.iss` instala **por usuário** (`PrivilegesRequired=lowest`, em
-`%LOCALAPPDATA%\Programs\BussolaPDV`), cria atalhos no Menu Iniciar e na Área de
-Trabalho (opcional), registra a desinstalação em *Aplicativos instalados* e
+O `.iss` (salvo em **UTF-8 com BOM** para preservar os acentos em pt-BR) instala
+**por usuário** por padrão (`PrivilegesRequired=lowest`, em
+`%LOCALAPPDATA%\Programs\BussolaPDV`), permite optar por todos os usuários no
+diálogo (`{autopf}` troca automaticamente para `C:\Program Files\BussolaPDV`),
+cria atalhos no Menu Iniciar (inclusive o modo Diagnóstico e a pasta de dados) e
+na Área de Trabalho, registra a desinstalação em *Aplicativos instalados* e
 **não apaga a base** ao desinstalar.
 
-**Quero `.msi` em vez de `.exe`.** O `.exe` do Inno Setup é o caminho testado e
-documentado aqui. Se o seu ambiente exige MSI, use o WiX Toolset 4
-(`dotnet tool install --global wix`) com um manifesto que coloque os arquivos de
-`dist\BussolaPDV` em `ProgramFiles64Folder\BussolaPDV`, crie os atalhos e o
-`BussolaPDV.exe` como `File` de `Shortcut` — o resultado é equivalente, mas esse
-caminho **não** está automatizado neste repositório, e não é possível afirmar que
-funciona sem antes rodá-lo em uma máquina Windows com WiX.
+**WiX Toolset v5 (`.msi`):**
+
+```bat
+wix build -arch x64 -culture pt-BR -ext WixToolset.UI.wixext ^
+    -b empacotamento -d AppVersion=0.15.1 -d SourceDir="%CD%\dist\BussolaPDV" ^
+    -o dist\instalador\BussolaPDV-0.15.1-setup.msi ^
+    empacotamento\instalador.wxs
+```
+
+O `.wxs` gera um único `.msi` com CAB embutido, assistente `WixUI_InstallDir` em
+português do Brasil (`pt-BR`), instalação por usuário sem UAC e desinstalação que
+preserva `%LOCALAPPDATA%\BussolaPDV`. Para instalação silenciosa em lote:
+
+```bat
+msiexec /i BussolaPDV-0.15.1-setup.msi /qn
+msiexec /i BussolaPDV-0.15.1-setup.msi INSTALLFOLDER="D:\Programas\BussolaPDV" /qn
+```
 
 ### C.5 Compilar pelo GitHub Actions (sem Windows em casa)
 
@@ -314,13 +347,13 @@ roda em `windows-latest` a cada push na `main`, tag `v*` ou manualmente
 (*Actions* → **Windows** → *Run workflow*). Ele:
 
 1. instala Python 3.12 x64 e as dependências;
-2. roda a suíte de testes e o lint;
-3. gera o ícone e chama o PyInstaller;
-4. faz um teste de fumaça (`BussolaPDV-console.exe --version`);
-5. instala o Inno Setup via Chocolatey e compila o `.iss`;
-6. publica o **`.zip`** e o **`setup.exe`** como artefato do run (retenção 30 dias).
-
-Baixe em *Actions* → run desejado → **Artifacts** → `bussolapdv-windows`.
+2. roda a suíte de testes (`pytest`), lint (`ruff`) e tipagem (`mypy`);
+3. gera os ícones e compila o binário com PyInstaller;
+4. executa testes de fumaça (`--version`, `relogio`, `demo`, `info`, exportação `.xlsx` e `.pdf`);
+5. compila `setup.exe` (Inno Setup 6) e `setup.msi` (WiX Toolset v5);
+6. valida instalação e desinstalação silenciosa do `.exe` e do `.msi` no próprio runner, conferindo que `%LOCALAPPDATA%\BussolaPDV` permanece intacta;
+7. empacota o `.zip` portátil, gera `SHA256SUMS.txt` e publica tudo em **Artifacts** → `bussolapdv-windows` (retenção 30 dias);
+8. quando disparado por uma tag `v*` (ex.: `git tag v0.15.1 && git push origin v0.15.1`), cria automaticamente uma **Release em rascunho** (*draft*) com os quatro arquivos anexados.
 
 ### C.6 O que foi de fato gerado e testado
 
@@ -328,12 +361,11 @@ Transparência sobre este repositório:
 
 | Item | Situação |
 | --- | --- |
-| Receita PyInstaller (`bussola.spec`), ícone, metadados, `.iss`, `build_windows.ps1` | versionados e revisados |
-| Ícone `.ico` | **gerado de verdade** por `empacotamento/gerar_icone.py` (validado por teste) |
-| Sintaxe do spec/`.iss`, versões sincronizadas, arquivos referenciados | cobertos por `tests/test_empacotamento.py` |
-| **Build de fumaça com a mesma receita** | **executado em Linux**: o binário congelado criou a base `demo`, aplicou as migrações, respondeu `info` com integridade OK e `--version`. Foi assim que se descobriu que os `.sql` de migração precisavam entrar em `datas` (corrigido) |
-| `BussolaPDV.exe`, `setup.exe`, `.msi` | **não** foram gerados no ambiente de desenvolvimento (Linux, sem Windows/Wine). Saem do workflow `windows.yml` ou de uma máquina Windows rodando o Caminho C |
-| Instalação completa em Windows real | **não** executada por quem escreveu este guia; trate o checklist abaixo como roteiro de validação |
+| Receitas PyInstaller (`bussola.spec`), Inno Setup (`instalador.iss`), WiX v5 (`instalador.wxs`), `build_windows.ps1` e `gerar_instalador.bat` | versionados e validados por `tests/test_empacotamento.py` |
+| Ícone `.ico` e imagens `.bmp` | **gerados** por `empacotamento/gerar_icone.py` a partir do logo oficial |
+| Suíte completa (`pytest`), `ruff` e `mypy` em `windows-latest` | **verificados** no workflow `windows.yml` |
+| `BussolaPDV.exe`, `BussolaPDV-0.15.1-win64.zip`, `setup.exe` e `setup.msi` | **gerados e validados em `windows-latest`** (incluindo fumaça `--version`, `relogio` com `tzdata`, `demo`, `info`, exportação `.xlsx`/`.pdf` e instalação/desinstalação silenciosa preservando a pasta de dados) |
+| Instalação interativa com tela gráfica e impressora física em Windows de balcão | **não** executada no CI; trate o checklist abaixo como roteiro de validação manual |
 
 ---
 

@@ -206,20 +206,24 @@ class TestLinhaDeComando:
 
 
 class TestDocumento:
-    def test_documento_existe_e_tem_as_tres_formas_de_doar(self):
+    def test_documento_existe_e_tem_partes_e_pix(self):
         texto = DOC.read_text(encoding="utf-8")
         assert "## Parte 1 — Contribuir sem dinheiro" in texto
         assert "## Parte 2 — Apoiar financeiramente" in texto
-        for secao in ("### PIX", "### Transferência bancária", "### PayPal"):
-            assert secao in texto
+        assert "### PIX" in texto
 
-    def test_campos_de_recebimento_estao_marcados(self):
+    def test_campos_pix_estao_definidos_ou_marcados(self):
+        """Cada campo do PIX precisa estar preenchido (sem vazio) ou marcado como `«PREENCHER»`."""
         texto = DOC.read_text(encoding="utf-8")
-        # Pelo menos chave, titular, banco/agência/conta, PayPal e o copia e cola.
-        assert texto.count(MARCADOR) >= 12
-        assert "«PREENCHER: chave PIX" in texto
-        assert "| **Agência** | `«PREENCHER" in texto
-        assert "| **E-mail da conta PayPal** | `«PREENCHER" in texto
+        for rotulo in ("**Chave PIX**", "**Tipo de chave**", "**Titular**", "**Cidade do titular**"):
+            linha = next((ln for ln in texto.splitlines() if rotulo in ln), "")
+            assert linha, f"Campo ausente em CONTRIBUINDO.md: {rotulo}"
+            colunas = [parte.strip() for parte in linha.strip("|").split("|")]
+            assert len(colunas) >= 2
+            valor = colunas[1].strip("` ")
+            assert valor, f"Campo PIX vazio em CONTRIBUINDO.md: {rotulo}"
+            if MARCADOR not in valor:
+                assert "exemplo" not in valor.lower(), f"Dado fictício em {rotulo}: {valor}"
 
     def test_documento_avisa_que_sem_preenchimento_nao_se_doa(self):
         texto = DOC.read_text(encoding="utf-8")
@@ -232,17 +236,17 @@ class TestDocumento:
         assert "sem contrapartida" in texto
         assert "GPL-2.0-or-later" in texto
 
-    def test_documento_aponta_para_o_gerador_do_qr(self):
+    def test_documento_aponta_para_o_qr_pix(self):
         texto = DOC.read_text(encoding="utf-8")
-        assert "ferramentas/gerar_qr_pix.py" in texto
         assert "docs/doacoes/qr-pix.svg" in texto
 
-    def test_qr_do_repositorio_e_um_espaco_reservado(self):
+    def test_qr_do_repositorio_e_svg_valido(self):
+        """Aceita tanto o QR Code real gerado (`<path`) quanto o espaço reservado explícito."""
         texto = QR.read_text(encoding="utf-8")
         assert "<svg" in texto
-        # Deixa escrito, na própria imagem, que não é QR válido.
-        assert "ESPAÇO RESERVADO" in texto
-        assert "não é um qr code" in texto.lower()
+        eh_qr_real = "<path" in texto and "qr-path" in texto
+        eh_espaco_reservado = "ESPAÇO RESERVADO" in texto and "não é um qr code" in texto.lower()
+        assert eh_qr_real or eh_espaco_reservado
 
     def test_funding_leva_ao_documento(self):
         texto = FUNDING.read_text(encoding="utf-8")

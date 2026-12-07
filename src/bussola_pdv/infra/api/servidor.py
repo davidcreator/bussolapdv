@@ -877,11 +877,13 @@ class _Manipulador(BaseHTTPRequestHandler):
         self.servico.terminal = self.headers.get("X-Bussola-Terminal", "")
         self.servico.cabecalho_sessao = self.headers.get("X-Bussola-Sessao", "")
         if not self._token_ok():
+            # Registra antes de enviar a resposta (como no 200 OK) para evitar
+            # condição de corrida caso o cliente/teste leia o log logo após o 401.
+            self._registrar_acesso(metodo, HTTPStatus.UNAUTHORIZED, inicio, pedido_por)
             self._responder(
                 HTTPStatus.UNAUTHORIZED,
                 {"erro": "Token ausente ou inválido (Authorization: Bearer ...)."},
             )
-            self._registrar_acesso(metodo, HTTPStatus.UNAUTHORIZED, inicio, pedido_por)
             return
         caminho = self.path
         consulta = parse_qs(urlparse(caminho).query)

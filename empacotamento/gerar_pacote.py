@@ -119,12 +119,22 @@ def _zipar(pasta: Path, destino: Path, *, raiz_no_zip: str) -> Path:
     return destino
 
 
+def _filtro_tar(info: tarfile.TarInfo) -> tarfile.TarInfo:
+    """Garante bit de execução em scripts e binários mesmo se montado no Windows."""
+    nome = Path(info.name).name
+    if info.isfile() and (
+        nome.endswith((".sh", ".command")) or nome in (EXECUTAVEL, f"{EXECUTAVEL}-console")
+    ):
+        info.mode = (info.mode & ~0o777) | 0o755
+    return info
+
+
 def _tarizar(pasta: Path, destino: Path, *, raiz_no_tar: str) -> Path:
     """`.tar.gz` preservando o bit de execução (zip não garante isso no Linux)."""
     if destino.exists():
         destino.unlink()
     with tarfile.open(destino, "w:gz") as arquivo:
-        arquivo.add(pasta, arcname=raiz_no_tar)
+        arquivo.add(pasta, arcname=raiz_no_tar, filter=_filtro_tar)
     return destino
 
 
@@ -154,15 +164,17 @@ def rodar_pyinstaller() -> Path:
 
 # -- Windows ------------------------------------------------------------------
 def empacotar_windows(pasta: Path) -> list[Path]:
-    """Zip portátil + instalador Inno Setup, se ele estiver instalado."""
+    """Zip portátil + instalador .exe (Inno Setup) + instalador .msi (WiX), se disponíveis."""
     gerados: list[Path] = []
     leia_me = pasta / "LEIA-ME.txt"
     leia_me.write_text(
         _texto_do_leia_me(
             como_instalar="""
 Este pacote NÃO precisa de instalador: abra a pasta e execute BussolaPDV.exe.
-Se preferir o programa no menu Iniciar, use o instalador (BussolaPDV-<versão>-setup.exe)
-que acompanha a mesma versão no GitHub.
+Se preferir o programa no menu Iniciar, use o instalador (.exe ou .msi)
+que acompanha a mesma versão no GitHub:
+  - BussolaPDV-<versão>-setup.exe (Inno Setup)
+  - BussolaPDV-<versão>-setup.msi (Windows Installer)
 """,
             como_rodar="""
 BussolaPDV.exe. Se o Windows mostrar "O Windows protegeu o computador", clique em
@@ -170,41 +182,114 @@ BussolaPDV.exe. Se o Windows mostrar "O Windows protegeu o computador", clique e
 tem assinatura digital paga — não porque ele faça algo suspeito.
 """,
             como_remover="""
-Apague a pasta. Se você usou o instalador, use "Aplicativos e recursos".
+Apague a pasta. Se você usou o instalador (.exe ou .msi), use "Aplicativos instalados".
 """,
             dados="%LOCALAPPDATA%\\BussolaPDV (ou a pasta escolhida no primeiro uso).",
         ),
         encoding="utf-8",
     )
+    aviso = AQUI / "AVISO.txt"
+    if aviso.is_file():
+        shutil.copy2(aviso, pasta / "AVISO.txt")
+    pasta_backup = pasta / "Backup"
+    pasta_backup.mkdir(exist_ok=True)
+    for origem_backup in (
+        RAIZ / "ferramentas" / "backup_externo.py",
+        RAIZ / "ferramentas" / "backup_externo.bat",
+        RAIZ / "docs" / "BACKUP.md",
+    ):
+        if origem_backup.is_file():
+            shutil.copy2(origem_backup, pasta_backup / origem_backup.name)
+
     zip_portatil = DIST / f"{EXECUTAVEL}-{versao()}-win64.zip"
     _zipar(pasta, zip_portatil, raiz_no_zip=f"{EXECUTAVEL}-{versao()}")
     gerados.append(zip_portatil)
 
+    (DIST / "instalador").mkdir(parents=True, exist_ok=True)
+
     iscc = _procurar_iscc()
     if iscc is None:
         print(
-            "\nInno Setup não encontrado: o .zip portátil foi gerado e já é utilizável.\n"
-            "Para ter o setup.exe: winget install -e --id JRSoftware.InnoSetup e rode de novo."
+            "\nInno Setup não encontrado: sem setup.exe (o .zip portátil já é utilizável).\n"
+            "Para gerar o .exe: winget install -e --id JRSoftware.InnoSetup"
         )
-        return gerados
-    _executar(
-        [str(iscc), f"/DAppVersion={versao()}", str(AQUI / "instalador.iss")],
-        descricao="Inno Setup",
-    )
-    setup = DIST / "instalador" / f"{EXECUTAVEL}-{versao()}-setup.exe"
-    if not setup.is_file():
-        raise SystemExit(f"O Inno Setup não gerou {setup}")
-    gerados.append(setup)
+    else:
+        _executar(
+            [str(iscc), f"/DAppVersion={versao()}", str(AQUI / "instalador.iss")],
+            descricao="Inno Setup (.exe)",
+        )
+        setup = DIST / "instalador" / f"{EXECUTAVEL}-{versao()}-setup.exe"
+        if not setup.is_file():
+            raise SystemExit(f"O Inno Setup não gerou {setup}")
+        gerados.append(setup)
+
+    wix = _procurar_wix()
+    if wix is None:
+        print(
+            "\nWiX Toolset não encontrado: sem setup.msi.\n"
+            "Para gerar o .msi: dotnet tool install --global wix --version 5.0.2 "
+            "&& wix extension add -g WixToolset.UI.wixext/5.0.2"
+        )
+    else:
+        setup_msi = DIST / "instalador" / f"{EXECUTAVEL}-{versao()}-setup.msi"
+        if setup_msi.exists():
+            setup_msi.unlink()
+        _executar(
+            [
+                str(wix),
+                "build",
+                "-arch",
+                "x64",
+                "-culture",
+                "pt-BR",
+                "-ext",
+                "WixToolset.UI.wixext",
+                "-b",
+                str(AQUI),
+                "-d",
+                f"AppVersion={versao()}",
+                "-d",
+                f"SourceDir={pasta.resolve()}",
+                "-o",
+                str(setup_msi),
+                str(AQUI / "instalador.wxs"),
+            ],
+            descricao="WiX Toolset (.msi)",
+        )
+        if not setup_msi.is_file():
+            raise SystemExit(f"O WiX Toolset não gerou {setup_msi}")
+        gerados.append(setup_msi)
+
     return gerados
 
 
 def _procurar_iscc() -> Path | None:
+    no_path = shutil.which("ISCC") or shutil.which("ISCC.exe")
+    if no_path:
+        return Path(no_path)
     candidatos = [
         Path(os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"))
         / "Inno Setup 6"
         / "ISCC.exe",
         Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "Inno Setup 6" / "ISCC.exe",
         Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 6" / "ISCC.exe",
+    ]
+    for candidato in candidatos:
+        if candidato.is_file():
+            return candidato
+    return None
+
+
+def _procurar_wix() -> Path | None:
+    no_path = shutil.which("wix") or shutil.which("wix.exe")
+    if no_path:
+        return Path(no_path)
+    candidatos = [
+        Path.home() / ".dotnet" / "tools" / "wix.exe",
+        Path(os.environ.get("PROGRAMFILES", r"C:\Program Files"))
+        / "WiX Toolset v5"
+        / "bin"
+        / "wix.exe",
     ]
     for candidato in candidatos:
         if candidato.is_file():
@@ -397,7 +482,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Bússola PDV {versao()} — pacote para {alvo} ({platform.machine()})")
 
     if alvo == "windows" and argumentos.lista:
-        print("\nGeraria: dist/BussolaPDV-<v>-win64.zip e, com Inno Setup, o setup.exe.")
+        print(
+            "\nGeraria: dist/BussolaPDV-<v>-win64.zip, setup.exe (se houver Inno Setup) "
+            "e setup.msi (se houver WiX Toolset)."
+        )
         return 0
     if alvo == "linux" and argumentos.lista:
         print(

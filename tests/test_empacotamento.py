@@ -12,6 +12,7 @@ import ast
 import re
 import struct
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -38,6 +39,42 @@ def test_versao_do_instalador_bate_com_o_pacote():
 
     texto = (EMPACOTAMENTO / "instalador.iss").read_text(encoding="utf-8")
     assert f'#define AppVersion "{__version__}"' in texto
+
+
+def test_versao_do_msi_bate_com_o_pacote():
+    from bussola_pdv import __version__
+
+    texto = (EMPACOTAMENTO / "instalador.wxs").read_text(encoding="utf-8")
+    assert f'<?define AppVersion = "{__version__}" ?>' in texto
+
+
+def test_msi_wix_e_xml_valido_e_por_usuario():
+    wxs = EMPACOTAMENTO / "instalador.wxs"
+    raiz = ET.parse(wxs).getroot()  # noqa: S314 - arquivo versionado do próprio repositório
+    ns = {"wix": "http://wixtoolset.org/schemas/v4/wxs"}
+    pacote = raiz.find("wix:Package", ns)
+    assert pacote is not None
+    assert pacote.attrib["Scope"] == "perUser"
+    assert pacote.attrib["Language"] == "1046"
+    assert pacote.attrib["UpgradeCode"]
+    # Nenhum arquivo estático referenciado pode ter sumido.
+    for tag, attr in (("wix:File", "Source"), ("wix:Icon", "SourceFile")):
+        for elem in raiz.iterfind(f".//{tag}", ns):
+            origem = elem.attrib[attr]
+            if "$(var." in origem:
+                continue
+            relativo = Path(origem.replace("\\", "/"))
+            assert (EMPACOTAMENTO / relativo).resolve().is_file(), origem
+    # A licença RTF usada pelo WixUI_InstallDir precisa existir e ser RTF válido.
+    rtf = (EMPACOTAMENTO / "licenca.rtf").read_bytes()
+    assert rtf.startswith(b"{\\rtf1")
+
+
+@pytest.mark.parametrize("arquivo", ["instalador.iss", "AVISO.txt", "LEIA-ME.txt", "build_windows.ps1"])
+def test_arquivos_windows_tem_utf8_bom_para_acentos(arquivo):
+    """Inno Setup 6 e PowerShell 5.1 leem UTF-8 sem BOM como Windows-1252 (mojibake)."""
+    dados = (EMPACOTAMENTO / arquivo).read_bytes()
+    assert dados.startswith(b"\xef\xbb\xbf"), f"{arquivo} precisa de UTF-8 BOM"
 
 
 def test_icone_e_um_ico_multirresolucao_valido():
@@ -177,12 +214,15 @@ def test_instalador_nao_apaga_dados_do_usuario_na_desinstalacao():
     assert linhas == []
 
 
-def test_workflow_windows_publica_os_dois_artefatos():
+def test_workflow_windows_publica_os_artefatos():
     texto = (RAIZ / ".github" / "workflows" / "windows.yml").read_text(encoding="utf-8")
     assert "runs-on: windows-latest" in texto
     assert "BussolaPDV-*-win64.zip" in texto
     assert "BussolaPDV-*-setup.exe" in texto
+    assert "BussolaPDV-*-setup.msi" in texto
+    assert "SHA256SUMS.txt" in texto
     assert "innosetup" in texto
+    assert "wix build" in texto
 
 
 class TestCaminhos:
@@ -239,7 +279,18 @@ class TestEntrada:
         assert (RAIZ / "src" / "bussola_pdv" / "__main__.py").is_file()
 
 
-@pytest.mark.parametrize("arquivo", ["AVISO.txt", "LEIA-ME.txt", "bussola.spec", "instalador.iss"])
+@pytest.mark.parametrize(
+    "arquivo",
+    [
+        "AVISO.txt",
+        "LEIA-ME.txt",
+        "bussola.spec",
+        "instalador.iss",
+        "instalador.wxs",
+        "licenca.rtf",
+        "gerar_instalador.bat",
+    ],
+)
 def test_arquivos_de_empacotamento_versionados(arquivo):
     assert (EMPACOTAMENTO / arquivo).is_file()
 
