@@ -497,21 +497,31 @@ sistema, confira que a impressora aparece ali e que o Windows imprime a página 
 ## SmartScreen e antivírus
 
 O `.exe` e o instalador **não são assinados digitalmente** (assinatura de código
-exige certificado pago, adquirido por pessoa jurídica; o projeto não tem um). Duas
+exige certificado pago, adquirido por pessoa jurídica; o projeto não tem um). Três
 consequências previsíveis:
 
-1. **SmartScreen** mostra “O Windows protegeu o computador” na primeira execução.
-   Confira que o arquivo veio das *Releases* oficiais do repositório e clique em
-   **Mais informações** → **Executar assim mesmo**. O SHA-256 de cada artefato
-   fica no corpo da Release (e em `SHA256SUMS.txt`); compare com
-   `Get-FileHash .\BussolaPDV-0.15.1-setup.exe -Algorithm SHA256`.
-2. **Antivírus** pode sinalizar o executável do PyInstaller por heurística
+1. **SmartScreen no navegador (ao baixar):** por ser um executável sem assinatura
+   (`Fornecedor: Desconhecido`) e recente (*“não é normalmente baixado”*), o
+   navegador pode pausar o download com o aviso *“Verifique se você confia antes
+   de abrir”*:
+   - **Microsoft Edge:** passe o mouse sobre o arquivo na lista de downloads →
+     clique em **`...`** → **Manter** → **Mostrar mais** → **Manter mesmo assim**.
+   - **Google Chrome:** clique na seta ao lado do arquivo → **Manter** /
+     **Manter arquivo incomum**.
+2. **SmartScreen do Windows (ao executar):** mostra “O Windows protegeu o
+   computador” na primeira execução. Confira que o arquivo veio das *Releases*
+   oficiais do repositório e clique em **Mais informações** → **Executar assim
+   mesmo**. O SHA-256 de cada artefato fica no corpo da Release (e em
+   `SHA256SUMS.txt`); compare com
+   `Get-FileHash .\BussolaPDV-0.15.1-setup.exe -Algorithm SHA256` (o PowerShell
+   imprime em maiúsculas, o que é equivalente).
+3. **Antivírus** pode sinalizar o executável do PyInstaller por heurística
    (“programa desconhecido que cria outros arquivos”). Isso é comportamento
    normal de binário Python congelado sem assinatura. Se a política da sua loja
    exige, adicione a pasta do programa como exceção — ou use o Caminho B (rodar do
    código), que não passa por empacotamento.
 
-Nenhum dos dois casos significa que o programa faça algo escondido: ele não acessa
+Nenhum desses casos significa que o programa faça algo escondido: ele não acessa
 a rede. O código é público e auditável — essa é a razão de o projeto ser aberto.
 
 ---
