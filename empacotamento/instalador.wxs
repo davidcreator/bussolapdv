@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Instalador MSI do Bússola Sistema PDV para Windows — WiX Toolset v5.
+
+  Gera um único `BussolaPDV-<versão>-setup.msi` (CAB embutido, sem arquivos
+  soltos) para instalação por usuário (%LOCALAPPDATA%\Programs\BussolaPDV),
+  sem exigir senha de administrador, com escolha de pasta (WixUI_InstallDir)
+  em português do Brasil e suporte a instalação silenciosa:
+
+    msiexec /i BussolaPDV-0.15.1-setup.msi /qn
+    msiexec /i BussolaPDV-0.15.1-setup.msi INSTALLFOLDER="D:\Programas\BussolaPDV" /qn
+
+  A base de dados do usuário fica em %LOCALAPPDATA%\BussolaPDV (ou na pasta
+  escolhida no primeiro uso) e NUNCA é removida na desinstalação.
+
+  Compilar (a partir da raiz do repositório):
+    dotnet tool install -g wix (versão 5.0.2)
+    wix extension add -g WixToolset.UI.wixext/5.0.2
+    wix build -arch x64 -culture pt-BR -ext WixToolset.UI.wixext ^
+        -b empacotamento -d AppVersion=0.15.1 -d SourceDir=dist\BussolaPDV ^
+        -o dist\instalador\BussolaPDV-0.15.1-setup.msi ^
+        empacotamento\instalador.wxs
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <?ifndef AppVersion ?>
+    <?define AppVersion = "0.15.1" ?>
+  <?endif ?>
+  <?ifndef SourceDir ?>
+    <?define SourceDir = "..\dist\BussolaPDV" ?>
+  <?endif ?>
+
+  <Package Name="Bússola Sistema PDV"
+           Manufacturer="Bússola Sistema PDV Open Source"
+           Version="$(var.AppVersion)"
+           UpgradeCode="5C0F1F6B-5B72-4E32-9F5E-6C31D0A4B702"
+           Scope="perUser"
+           Language="1046"
+           InstallerVersion="500"
+           Compressed="yes">
+
+    <SummaryInformation Description="Instalador do Bússola Sistema PDV Open Source $(var.AppVersion)"
+                        Manufacturer="Bússola Sistema PDV Open Source"
+                        Keywords="PDV,Varejo,BussolaPDV,Installer,MSI" />
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="Uma versão mais recente do [ProductName] já está instalada." />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- Ícone e metadados exibidos em "Aplicativos instalados" do Windows -->
+    <Icon Id="BussolaIcon.ico" SourceFile="bussola.ico" />
+    <Property Id="ARPPRODUCTICON" Value="BussolaIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/davidcreator/bussolapdv" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/davidcreator/bussolapdv/issues" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/davidcreator/bussolapdv/releases" />
+    <Property Id="ARPCOMMENTS" Value="PDV desktop offline (GPL-2.0-or-later). Não emite documento fiscal." />
+
+    <!-- Assistente gráfico com tela de aviso/licença e escolha da pasta de destino -->
+    <WixVariable Id="WixUILicenseRtf" Value="licenca.rtf" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+    <!-- Estrutura de pastas do PROGRAMA (dados ficam separados em %LOCALAPPDATA%\BussolaPDV) -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="BussolaPDV">
+          <Directory Id="BackupFolder" Name="Backup" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenuFolder" Name="Bússola Sistema PDV" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- Executáveis principais e arquivos do PyInstaller (onedir) -->
+    <ComponentGroup Id="ExecutaveisPrincipais" Directory="INSTALLFOLDER">
+      <Component Id="CmpExecutavelGui" Guid="A93F6D2E-4E42-4B73-8F34-1C62E6C1A101">
+        <File Id="BussolaPDVExe" Source="$(var.SourceDir)\BussolaPDV.exe" />
+        <RemoveFolder Id="RemoverInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RemoveFolder Id="RemoverProgramsDir" Directory="ProgramsDir" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\BussolaPDV"
+                       Name="ExecutavelGui"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <Component Id="CmpExecutavelConsole" Guid="A93F6D2E-4E42-4B73-8F34-1C62E6C1A102">
+        <File Id="BussolaPDVConsoleExe" Source="$(var.SourceDir)\BussolaPDV-console.exe" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\BussolaPDV"
+                       Name="ExecutavelConsole"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <Component Id="CmpDocumentacaoRaiz" Guid="A93F6D2E-4E42-4B73-8F34-1C62E6C1A103">
+        <File Id="AvisoTxt" Source="AVISO.txt" />
+        <File Id="LeiaMeTxt" Source="LEIA-ME.txt" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\BussolaPDV"
+                       Name="DocumentacaoRaiz"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <!-- Coleta automática de _internal\*, DLLs do Qt, migrações SQL, tzdata e logos -->
+      <Files Include="$(var.SourceDir)\**">
+        <Exclude Files="$(var.SourceDir)\BussolaPDV.exe" />
+        <Exclude Files="$(var.SourceDir)\BussolaPDV-console.exe" />
+        <Exclude Files="$(var.SourceDir)\AVISO.txt" />
+        <Exclude Files="$(var.SourceDir)\LEIA-ME.txt" />
+        <Exclude Files="$(var.SourceDir)\Backup\**" />
+      </Files>
+    </ComponentGroup>
+
+    <!-- Ferramenta de backup independente na raiz da instalação -->
+    <ComponentGroup Id="FerramentaBackup" Directory="BackupFolder">
+      <Component Id="CmpBackupExterno" Guid="A93F6D2E-4E42-4B73-8F34-1C62E6C1A104">
+        <File Id="BackupExternoPy" Source="..\ferramentas\backup_externo.py" />
+        <File Id="BackupExternoBat" Source="..\ferramentas\backup_externo.bat" />
+        <File Id="BackupMd" Source="..\docs\BACKUP.md" />
+        <RemoveFolder Id="RemoverBackupFolder" Directory="BackupFolder" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\BussolaPDV"
+                       Name="FerramentaBackup"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Atalhos no Menu Iniciar -->
+    <ComponentGroup Id="AtalhosMenuIniciar" Directory="AppMenuFolder">
+      <Component Id="CmpAtalhosMenu" Guid="A93F6D2E-4E42-4B73-8F34-1C62E6C1A105">
+        <Shortcut Id="AtalhoMenuGui"
+                  Name="Bússola Sistema PDV"
+                  Description="Abrir o Bússola Sistema PDV"
+                  Target="[INSTALLFOLDER]BussolaPDV.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="BussolaIcon.ico" />
+        <Shortcut Id="AtalhoMenuConsole"
+                  Name="Bússola Sistema PDV (Diagnóstico)"
+                  Description="Abrir com terminal para diagnóstico de erros"
+                  Target="[INSTALLFOLDER]BussolaPDV-console.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="BussolaIcon.ico" />
+        <Shortcut Id="AtalhoMenuDesinstalar"
+                  Name="Desinstalar Bússola Sistema PDV"
+                  Description="Remove o programa preservando a base em %LOCALAPPDATA%\BussolaPDV"
+                  Target="[System64Folder]msiexec.exe"
+                  Arguments="/x [ProductCode]" />
+        <RemoveFolder Id="RemoverPastaMenu" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\BussolaPDV"
+                       Name="AtalhosMenu"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Atalho na Área de Trabalho -->
+    <ComponentGroup Id="AtalhoAreaDeTrabalho" Directory="DesktopFolder">
+      <Component Id="CmpAtalhoDesktop" Guid="A93F6D2E-4E42-4B73-8F34-1C62E6C1A106">
+        <Shortcut Id="AtalhoDesktopGui"
+                  Name="Bússola Sistema PDV"
+                  Description="Abrir o Bússola Sistema PDV"
+                  Target="[INSTALLFOLDER]BussolaPDV.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="BussolaIcon.ico" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\BussolaPDV"
+                       Name="AtalhoDesktop"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="Principal" Title="Bússola Sistema PDV" Level="1" AllowAbsent="no">
+      <ComponentGroupRef Id="ExecutaveisPrincipais" />
+      <ComponentGroupRef Id="FerramentaBackup" />
+      <ComponentGroupRef Id="AtalhosMenuIniciar" />
+      <ComponentGroupRef Id="AtalhoAreaDeTrabalho" />
+    </Feature>
+
+  </Package>
+</Wix>

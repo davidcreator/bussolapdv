@@ -1,11 +1,18 @@
 name: Windows
 
-# Build do executável e do instalador para Windows.
+# Build dos executáveis e instaladores (.exe e .msi) para Windows x64.
 #
 # Roda em `windows-latest` porque binário Windows só nasce em Windows — o CI de
-# Linux (ci.yml) testa código, este workflow produz o artefato que o usuário baixa.
-# Não publica nada: sobe como artefato do run. Para virar Release, baixe o .zip/.exe
-# e anexe manualmente (assinatura digital fica para quando houver certificado).
+# Linux (ci.yml) testa código; este workflow produz os três pacotes que o usuário
+# Windows pode baixar:
+#   - BussolaPDV-<versão>-setup.exe   (Inno Setup 6 — assistente pt-BR)
+#   - BussolaPDV-<versão>-setup.msi   (WiX Toolset v5 — Windows Installer)
+#   - BussolaPDV-<versão>-win64.zip   (versão portátil, sem instalar)
+#   - SHA256SUMS.txt                  (hashes SHA-256 para conferência)
+#
+# Em push/PR/dispatch sobe tudo como artefato do run (retenção 30 dias).
+# Em tags `v*` também cria (ou atualiza) uma Release em RASCUNHO (--draft) para
+# revisão antes de publicar.
 
 on:
   push:
@@ -18,15 +25,24 @@ on:
       - "pyproject.toml"
       - ".github/workflows/windows.yml"
   workflow_dispatch:
+    inputs:
+      pular_testes:
+        description: "Pular suíte pytest/mypy/ruff (use apenas para diagnóstico rápido de empacotamento)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   binario:
-    name: Executável + instalador (Python 3.12 x64)
+    name: Executável + instaladores .exe/.msi (Python 3.12 x64)
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
 
     steps:
       - uses: actions/checkout@v4
@@ -44,8 +60,10 @@ jobs:
           python -m pip install -e ".[empacotamento,dev]"
 
       - name: Testes (Qt offscreen)
+        if: ${{ inputs.pular_testes != true }}
         env:
           QT_QPA_PLATFORM: offscreen
+          QT_QPA_FONTDIR: C:\Windows\Fonts
         run: python -m pytest tests -q --junitxml=relatorio-testes.xml
 
       # O Windows é a plataforma de destino e a única que já falhou sem dizer por
@@ -64,11 +82,12 @@ jobs:
           retention-days: 14
 
       - name: Lint e tipos
+        if: ${{ inputs.pular_testes != true }}
         run: |
-          python -m ruff check src tests
+          python -m ruff check --output-format=github src tests
           python -m mypy
 
-      - name: Ícone
+      - name: Ícone e imagens do assistente
         env:
           QT_QPA_PLATFORM: offscreen
         run: python empacotamento/gerar_icone.py
@@ -76,27 +95,199 @@ jobs:
       - name: PyInstaller (onedir, sem console)
         run: python -m PyInstaller --noconfirm --clean empacotamento/bussola.spec
 
-      - name: Fumaça — o executável inicia e mostra a versão
+      - name: Preparar arquivos de apoio no pacote portátil
         shell: pwsh
         run: |
-          $saida = & "dist\BussolaPDV\BussolaPDV-console.exe" --version 2>&1 | Out-String
-          $saida.Trim()
-          if ($saida -notmatch "B.ssola") { throw "O executável não respondeu ao --version" }
+          Copy-Item "empacotamento\AVISO.txt" "dist\BussolaPDV\AVISO.txt" -Force
+          Copy-Item "empacotamento\LEIA-ME.txt" "dist\BussolaPDV\LEIA-ME.txt" -Force
+          New-Item -ItemType Directory -Path "dist\BussolaPDV\Backup" -Force | Out-Null
+          Copy-Item "ferramentas\backup_externo.py" "dist\BussolaPDV\Backup\" -Force
+          Copy-Item "ferramentas\backup_externo.bat" "dist\BussolaPDV\Backup\" -Force
+          Copy-Item "docs\BACKUP.md" "dist\BussolaPDV\Backup\" -Force
 
-      - name: Inno Setup
-        run: |
-          choco install innosetup --no-progress -y
-          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          $versao = python -c "import bussola_pdv; print(bussola_pdv.__version__)"
-          & $iscc "/DAppVersion=$versao" "empacotamento\instalador.iss"
+      - name: Fumaça — executável, fuso horário, migrações e exportação
         shell: pwsh
+        env:
+          BUSSOLA_SENHA: "Bussola#2026"
+          QT_QPA_PLATFORM: offscreen
+          QT_QPA_FONTDIR: C:\Windows\Fonts
+        run: |
+          $exe = "dist\BussolaPDV\BussolaPDV-console.exe"
+          $saida = (& $exe --version 2>&1 | Out-String).Trim()
+          Write-Host $saida
+          if ($LASTEXITCODE -ne 0 -or $saida -notmatch "B.ssola") {
+            throw "O executável não respondeu ao --version: $saida"
+          }
 
-      - name: Empacotar artefatos
-        run: |
-          $versao = python -c "import bussola_pdv; print(bussola_pdv.__version__)"
-          Compress-Archive -Path "dist\BussolaPDV\*" -DestinationPath "dist\BussolaPDV-$versao-win64.zip"
-          Get-ChildItem dist -Recurse -Include *.zip, *.exe | Select-Object FullName, Length
+          $relogio = (& $exe relogio 2>&1 | Out-String).Trim()
+          Write-Host $relogio
+          if ($LASTEXITCODE -ne 0 -or $relogio -notmatch "Base IANA de fusos: OK") {
+            throw "Base de fusos tzdata ausente no executável: $relogio"
+          }
+
+          $dirTeste = Join-Path $env:RUNNER_TEMP "bussola-smoke"
+          New-Item -ItemType Directory -Path $dirTeste -Force | Out-Null
+          $banco = Join-Path $dirTeste "demo.db"
+
+          & $exe demo --banco $banco --forcar
+          if ($LASTEXITCODE -ne 0) { throw "Falhou ao criar base demo" }
+
+          & $exe info --banco $banco
+          if ($LASTEXITCODE -ne 0) { throw "Falhou em info da base demo" }
+
+          $xlsx = Join-Path $dirTeste "catalogo.xlsx"
+          & $exe exportar --banco $banco --tipo catalogo --formato xlsx --login master --destino $xlsx
+          if ($LASTEXITCODE -ne 0 -or (Get-Item $xlsx).Length -lt 1000) {
+            throw "Exportação XLSX falhou ou gerou arquivo vazio"
+          }
+
+          $pdf = Join-Path $dirTeste "catalogo.pdf"
+          & $exe exportar --banco $banco --tipo catalogo --formato pdf --login master --destino $pdf
+          if ($LASTEXITCODE -ne 0 -or (Get-Item $pdf).Length -lt 1000) {
+            throw "Exportação PDF falhou ou gerou arquivo vazio"
+          }
+          Remove-Item $dirTeste -Recurse -Force
+
+      - name: Instalador .exe (Inno Setup 6)
         shell: pwsh
+        run: |
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          Write-Host "Usando ISCC: $iscc"
+          $versao = (python -c "import bussola_pdv; print(bussola_pdv.__version__)").Trim()
+          $saidaIscc = & $iscc "/DAppVersion=$versao" "empacotamento\instalador.iss" 2>&1
+          $saidaIscc | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) {
+            $resumo = (($saidaIscc | Select-Object -Last 8) -join " | ")
+            Write-Host "::error title=Inno Setup::$resumo"
+            throw "ISCC.exe falhou com código $LASTEXITCODE"
+          }
+
+      - name: Instalador .msi (WiX Toolset v5)
+        shell: pwsh
+        run: |
+          $versao = (python -c "import bussola_pdv; print(bussola_pdv.__version__)").Trim()
+          $wix = "$env:USERPROFILE\.dotnet\tools\wix.exe"
+          if (-not (Test-Path $wix)) {
+            dotnet tool install --global wix --version 5.0.2
+            if ($LASTEXITCODE -ne 0) { throw "Falhou ao instalar WiX Toolset" }
+          }
+          & $wix --version
+          & $wix extension add -g WixToolset.UI.wixext/5.0.2
+          New-Item -ItemType Directory -Path "dist\instalador" -Force | Out-Null
+          $origem = (Resolve-Path "dist\BussolaPDV").Path
+          $destino = "dist\instalador\BussolaPDV-$versao-setup.msi"
+          $saidaWix = & $wix build `
+            -arch x64 `
+            -culture pt-BR `
+            -ext WixToolset.UI.wixext `
+            -b "empacotamento" `
+            -d "AppVersion=$versao" `
+            -d "SourceDir=$origem" `
+            -o $destino `
+            "empacotamento\instalador.wxs" 2>&1
+          $saidaWix | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $destino)) {
+            $erros = @($saidaWix | Where-Object { $_ -match "error" } | Select-Object -First 8)
+            if ($erros.Count -eq 0) { $erros = @($saidaWix | Select-Object -Last 8) }
+            foreach ($linha in $erros) {
+              Write-Host "::error title=WiX Toolset::$linha"
+            }
+            throw "WiX build falhou com código $LASTEXITCODE"
+          }
+
+      - name: Fumaça — instalar e desinstalar .exe e .msi preservando dados
+        shell: pwsh
+        run: |
+          $versao = (python -c "import bussola_pdv; print(bussola_pdv.__version__)").Trim()
+          $setupExe = (Resolve-Path "dist\instalador\BussolaPDV-$versao-setup.exe").Path
+          $setupMsi = (Resolve-Path "dist\instalador\BussolaPDV-$versao-setup.msi").Path
+
+          # Arquivo sentinela simulando base do usuário em %LOCALAPPDATA%\BussolaPDV
+          $pastaDados = Join-Path $env:LOCALAPPDATA "BussolaPDV"
+          New-Item -ItemType Directory -Path $pastaDados -Force | Out-Null
+          $sentinela = Join-Path $pastaDados "sentinela-ci.txt"
+          "nao-apagar" | Set-Content -Path $sentinela -Encoding utf8
+
+          # 1) Testar setup.exe (Inno Setup)
+          $dirExe = Join-Path $env:RUNNER_TEMP "inst-exe"
+          Write-Host "Instalando $setupExe em $dirExe..."
+          $p = Start-Process -FilePath $setupExe -ArgumentList "/VERYSILENT","/NORESTART","/SUPPRESSMSGBOXES","/CURRENTUSER","/DIR=$dirExe" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Instalação .exe falhou com código $($p.ExitCode)" }
+          foreach ($arq in @("BussolaPDV.exe", "BussolaPDV-console.exe", "AVISO.txt", "LEIA-ME.txt", "Backup\backup_externo.bat")) {
+            if (-not (Test-Path (Join-Path $dirExe $arq))) { throw "Faltando após instalar .exe: $arq" }
+          }
+          $v = (& (Join-Path $dirExe "BussolaPDV-console.exe") --version 2>&1 | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $v -notmatch [regex]::Escape($versao)) { throw "Versão inesperada no .exe instalado: $v" }
+          $unins = Join-Path $dirExe "unins000.exe"
+          $p = Start-Process -FilePath $unins -ArgumentList "/VERYSILENT","/NORESTART","/SUPPRESSMSGBOXES" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Desinstalação .exe falhou com código $($p.ExitCode)" }
+          if (-not (Test-Path $sentinela)) { throw "Desinstalação .exe apagou a pasta de dados!" }
+          Write-Host "OK: setup.exe instalado, validado e desinstalado preservando dados."
+
+          # 2) Testar setup.msi (WiX Toolset)
+          $dirMsi = Join-Path $env:RUNNER_TEMP "inst-msi"
+          $logInst = Join-Path $env:RUNNER_TEMP "msi-install.log"
+          $logUnin = Join-Path $env:RUNNER_TEMP "msi-uninstall.log"
+          Write-Host "Instalando $setupMsi em $dirMsi..."
+          $p = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i","`"$setupMsi`"","INSTALLFOLDER=`"$dirMsi`"","/qn","/l*v","`"$logInst`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            $ultimas = @(Get-Content $logInst | Select-String -Pattern "return value 3|Error \d" | Select-Object -First 6)
+            foreach ($u in $ultimas) { Write-Host "::error title=MSI install::$u" }
+            Get-Content $logInst -Tail 40
+            throw "Instalação .msi falhou com código $($p.ExitCode)"
+          }
+          foreach ($arq in @("BussolaPDV.exe", "BussolaPDV-console.exe", "AVISO.txt", "LEIA-ME.txt", "Backup\backup_externo.bat")) {
+            if (-not (Test-Path (Join-Path $dirMsi $arq))) { throw "Faltando após instalar .msi: $arq" }
+          }
+          $v = (& (Join-Path $dirMsi "BussolaPDV-console.exe") --version 2>&1 | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $v -notmatch [regex]::Escape($versao)) { throw "Versão inesperada no .msi instalado: $v" }
+          $p = Start-Process -FilePath "msiexec.exe" -ArgumentList "/x","`"$setupMsi`"","/qn","/l*v","`"$logUnin`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            Get-Content $logUnin -Tail 40
+            throw "Desinstalação .msi falhou com código $($p.ExitCode)"
+          }
+          if (-not (Test-Path $sentinela)) { throw "Desinstalação .msi apagou a pasta de dados!" }
+          Write-Host "OK: setup.msi instalado, validado e desinstalado preservando dados."
+
+          Remove-Item $sentinela -Force
+
+      - name: Empacotar .zip portátil e gerar SHA-256
+        shell: pwsh
+        run: |
+          $versao = (python -c "import bussola_pdv; print(bussola_pdv.__version__)").Trim()
+          $palco = Join-Path $env:RUNNER_TEMP "BussolaPDV-$versao"
+          if (Test-Path $palco) { Remove-Item $palco -Recurse -Force }
+          Copy-Item "dist\BussolaPDV" $palco -Recurse
+          $zip = "dist\BussolaPDV-$versao-win64.zip"
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path $palco -DestinationPath $zip -CompressionLevel Optimal
+          Remove-Item $palco -Recurse -Force
+
+          $itens = @(
+            (Resolve-Path $zip).Path,
+            (Resolve-Path "dist\instalador\BussolaPDV-$versao-setup.exe").Path,
+            (Resolve-Path "dist\instalador\BussolaPDV-$versao-setup.msi").Path
+          )
+          $linhas = foreach ($item in $itens) {
+            $h = (Get-FileHash -Path $item -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $([System.IO.Path]::GetFileName($item))"
+          }
+          [System.IO.File]::WriteAllLines(
+            (Join-Path (Resolve-Path "dist\instalador").Path "SHA256SUMS.txt"),
+            $linhas,
+            (New-Object System.Text.UTF8Encoding($false))
+          )
+          Get-Content "dist\instalador\SHA256SUMS.txt"
+          Get-ChildItem dist -Recurse -Include *.zip, *.exe, *.msi, SHA256SUMS.txt |
+            Where-Object { $_.FullName -notlike "*\dist\BussolaPDV\*" } |
+            Select-Object FullName, @{Name="MB"; Expression={[Math]::Round($_.Length / 1MB, 1)}}
 
       - name: Publicar artefatos
         uses: actions/upload-artifact@v4
@@ -105,8 +296,48 @@ jobs:
           path: |
             dist/BussolaPDV-*-win64.zip
             dist/instalador/BussolaPDV-*-setup.exe
+            dist/instalador/BussolaPDV-*-setup.msi
+            dist/instalador/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
+
+      - name: Criar rascunho de Release (apenas em tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $versao = (python -c "import bussola_pdv; print(bussola_pdv.__version__)").Trim()
+          $hashes = Get-Content "dist\instalador\SHA256SUMS.txt" -Raw
+          $notas = @'
+          ## Instaladores Windows (x64) — Bússola Sistema PDV __VERSAO__
+
+          > **Pré-alfa (sem emissão fiscal):** confira os limites em `docs/INSTALACAO_WINDOWS.md`.
+          > Os binários **não** possuem assinatura digital; o Windows SmartScreen exibirá aviso na primeira execução (*Mais informações → Executar assim mesmo*).
+
+          - **`BussolaPDV-__VERSAO__-setup.exe`** — instalador recomendado (Inno Setup 6, assistente em pt-BR, escolha de pasta e atalhos, não exige administrador).
+          - **`BussolaPDV-__VERSAO__-setup.msi`** — instalador Windows Installer (WiX Toolset v5, ideal para instalação silenciosa via `msiexec /i ... /qn`).
+          - **`BussolaPDV-__VERSAO__-win64.zip`** — versão portátil (extraia e execute `BussolaPDV.exe`).
+
+          ### Verificação de integridade (SHA-256)
+
+          ```text
+          __HASHES__
+          ```
+          '@.Replace("__VERSAO__", $versao).Replace("__HASHES__", $hashes.Trim())
+          $arquivos = @(
+            "dist\instalador\BussolaPDV-$versao-setup.exe",
+            "dist\instalador\BussolaPDV-$versao-setup.msi",
+            "dist\BussolaPDV-$versao-win64.zip",
+            "dist\instalador\SHA256SUMS.txt"
+          )
+          $existe = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @arquivos --clobber
+          } else {
+            gh release create $tag @arquivos --draft --title "Bússola Sistema PDV $tag" --notes $notas
+          }
 
       - name: Aviso de assinatura
         run: |

@@ -42,9 +42,15 @@ def aplicacao_qt() -> object | None:
     except ImportError:  # sem Qt instalado: nada a fazer, e nada quebra
         return None
     import os
+    import sys
+    from pathlib import Path
 
     # Sem vídeo no CI e nos runners: a plataforma offscreen é a única que abre.
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    if sys.platform.startswith("win") and os.environ.get("QT_QPA_PLATFORM") == "offscreen":
+        pasta_fontes = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+        if pasta_fontes.is_dir():
+            os.environ.setdefault("QT_QPA_FONTDIR", str(pasta_fontes))
     aplicacao = QApplication.instance() or QApplication(["teste"])
     try:
         from bussola_pdv.ui.tema import FOLHA_ESTILO

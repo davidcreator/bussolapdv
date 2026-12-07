@@ -20,6 +20,7 @@ projeto e em qualquer Python 3.9+.
 
 from __future__ import annotations
 
+import contextlib
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -85,6 +86,12 @@ def _arquivo_de(classe: str) -> str:
 
 
 def main(argv: list[str]) -> int:
+    # No Windows o console padrão costuma usar cp1252 e corrompe acentos nas anotações.
+    for fluxo in (sys.stdout, sys.stderr):
+        reconfigurar = getattr(fluxo, "reconfigure", None)
+        if callable(reconfigurar):
+            with contextlib.suppress(OSError, ValueError):
+                reconfigurar(encoding="utf-8", errors="replace")
     if len(argv) < 2:
         print("uso: python ferramentas/anotar_falhas.py <relatorio.xml>", file=sys.stderr)
         return 2

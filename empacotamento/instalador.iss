@@ -1,22 +1,26 @@
-; Instalador do Bússola PDV para Windows — Inno Setup 6.
+﻿; Instalador do Bússola PDV para Windows — Inno Setup 6.
 ;
 ; Gera um único `BussolaPDV-<versão>-setup.exe` que instala a pasta produzida
 ; pelo PyInstaller (dist\BussolaPDV), cria atalhos e registra a desinstalação em
-; "Aplicativos e recursos". É instalador .exe; para .msi existe o caminho
-; alternativo com WiX descrito em docs/INSTALACAO_WINDOWS.md.
+; "Aplicativos instalados". Para instalação corporativa via Windows Installer
+; (.msi), veja `empacotamento\instalador.wxs` (WiX Toolset v5).
 ;
 ; Compilar:
-;   ISCC.exe /DAppVersion=0.4.0 empacotamento\instalador.iss
+;   ISCC.exe /DAppVersion=0.15.1 empacotamento\instalador.iss
+;
+; IMPORTANTE: mantenha este arquivo salvo em UTF-8 com BOM para que o Inno
+; Setup 6 exiba corretamente todos os acentos em português do Brasil.
 ;
 ; Decisões:
-;  * Instalação por usuário (PrivilegesRequired=lowest): não pede senha de
-;    administrador, o que é a realidade de balcão de loja. Instala em
-;    %LOCALAPPDATA%\Programs, que não exige UAC.
+;  * Instalação por usuário por padrão (PrivilegesRequired=lowest): não pede
+;    senha de administrador, o que é a realidade de balcão de loja. O usuário
+;    pode optar por "todos os usuários" no diálogo inicial
+;    (PrivilegesRequiredOverridesAllowed=dialog), e `{autopf}` se adapta
+;    automaticamente (%LOCALAPPDATA%\Programs vs C:\Program Files).
 ;  * A pasta do programa é ESCOLHIDA na tela "Selecionar pasta de destino"
-;    (DisableDirPage=no). O padrão continua sendo %LOCALAPPDATA%\Programs, mas
-;    quem quiser outra unidade (D:\Programas\BussolaPDV) troca ali.
-;  * Os dados NUNCA ficam na pasta do programa: ficam em %LOCALAPPDATA%\BussolaPDV.
-;    Por isso a desinstalação não apaga a base por padrão — só remove o programa.
+;    (DisableDirPage=no), permitindo instalar em outra unidade (ex.: D:\).
+;  * Os dados NUNCA ficam na pasta do programa: ficam em %LOCALAPPDATA%\BussolaPDV
+;    (ou na pasta escolhida no primeiro uso). A desinstalação não apaga a base.
 ;  * Sem tarefa agendada, sem serviço, sem acesso à rede: o app é offline.
 
 #ifndef AppVersion
@@ -27,6 +31,7 @@
 #define AppPublisher "Bússola Sistema PDV Open Source"
 #define AppUrl "https://github.com/davidcreator/bussolapdv"
 #define AppExe "BussolaPDV.exe"
+#define AppConsoleExe "BussolaPDV-console.exe"
 
 [Setup]
 AppId={{5C0F1F6B-5B72-4E32-9F5E-6C31D0A4B701}
@@ -41,7 +46,9 @@ VersionInfoVersion={#AppVersion}
 VersionInfoCompany={#AppPublisher}
 VersionInfoDescription=Instalador do {#AppName}
 VersionInfoCopyright=GPL-2.0-or-later
-DefaultDirName={localappdata}\Programs\{#AppShortName}
+; `{autopf}` resolve para `%LOCALAPPDATA%\Programs` no modo por usuário e para
+; `C:\Program Files` quando o usuário escolhe instalar para todos os usuários.
+DefaultDirName={autopf}\{#AppShortName}
 ; Escolher onde o PROGRAMA fica é decisão de quem instala (outra unidade, por
 ; exemplo). Onde ficam os DADOS é escolhido no primeiro uso do app — e é lá que
 ; ficam base, cópias, relatórios e logs.
@@ -50,6 +57,9 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
+CloseApplications=yes
+CloseApplicationsFilter=*.exe,*.dll
+RestartApplications=no
 OutputDir=..\dist\instalador
 OutputBaseFilename={#AppShortName}-{#AppVersion}-setup
 SetupIconFile=bussola.ico
@@ -73,14 +83,18 @@ InfoBeforeFile=AVISO.txt
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Criar atalho na &Área de Trabalho"; GroupDescription: "Atalhos:"; Flags: unchecked
-Name: "quicklaunchicon"; Description: "Criar atalho na barra de &tarefas"; GroupDescription: "Atalhos:"; Flags: unchecked
+Name: "desktopicon"; Description: "Criar atalho na &Área de Trabalho"; GroupDescription: "Atalhos:"
+
+[Dirs]
+; Garante que a pasta padrão de dados exista para o atalho do Menu Iniciar,
+; mas NUNCA a remove na desinstalação.
+Name: "{localappdata}\{#AppShortName}"; Flags: uninsneveruninstall
 
 [Files]
 Source: "..\dist\{#AppShortName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "AVISO.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "LEIA-ME.txt"; DestDir: "{app}"; Flags: ignoreversion
-; Ferramenta de backup que NAO depende do programa (só biblioteca padrão do
+; Ferramenta de backup que NÃO depende do programa (só biblioteca padrão do
 ; Python): é o caminho quando o aplicativo não abre. Ver docs/BACKUP.md.
 Source: "..\ferramentas\backup_externo.py"; DestDir: "{app}\Backup"; Flags: ignoreversion
 Source: "..\ferramentas\backup_externo.bat"; DestDir: "{app}\Backup"; Flags: ignoreversion
@@ -88,10 +102,10 @@ Source: "..\docs\BACKUP.md"; DestDir: "{app}\Backup"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "Abrir o PDV"
-Name: "{group}\Pasta de dados (banco e cópias)"; Filename: "%LOCALAPPDATA%\BussolaPDV"
+Name: "{group}\{#AppName} (Diagnóstico)"; Filename: "{app}\{#AppConsoleExe}"; Comment: "Abrir com console para diagnóstico de erros"
+Name: "{group}\Pasta de dados (banco e cópias)"; Filename: "explorer.exe"; Parameters: """{localappdata}\{#AppShortName}"""; Comment: "Abrir pasta onde ficam o banco SQLite e os backups"
 Name: "{group}\Desinstalar {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
-Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: quicklaunchicon
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Abrir o {#AppName} agora"; Flags: nowait postinstall skipifsilent
@@ -105,8 +119,9 @@ Filename: "{app}\{#AppExe}"; Description: "Abrir o {#AppName} agora"; Flags: now
 procedure InitializeWizard();
 begin
   WizardForm.WelcomeLabel2.Caption :=
-    'Este assistente instala o Bússola Sistema PDV (versão {#AppVersion}) no seu usuário.' + #13#10 + #13#10 +
+    'Este assistente instala o Bússola Sistema PDV (versão {#AppVersion}).' + #13#10 + #13#10 +
     'O programa é offline, não emite documento fiscal e ainda está em pré-alfa: ' +
     'não use como único sistema de uma loja em operação.' + #13#10 + #13#10 +
-    'A base de dados fica em %LOCALAPPDATA%\BussolaPDV e sobrevive à desinstalação.';
+    'A base de dados fica em %LOCALAPPDATA%\BussolaPDV (ou na pasta escolhida ' +
+    'no primeiro uso) e sobrevive à desinstalação.';
 end;

@@ -11,6 +11,7 @@ certos.
 from __future__ import annotations
 
 import configparser
+import os
 import re
 import shutil
 import struct
@@ -44,11 +45,17 @@ def test_gerar_pacote_avisa_que_nao_ha_compilacao_cruzada():
 
 def test_gerar_pacote_lista_sem_construir():
     """`--lista` tem de ser seguro: nada de rodar PyInstaller só para ver o plano."""
+    ambiente = dict(os.environ)
+    ambiente["PYTHONIOENCODING"] = "utf-8"
+    ambiente["PYTHONUTF8"] = "1"
     # Argumentos fixos, sem shell: é o próprio script do repositório sendo testado.
     resultado = subprocess.run(  # noqa: S603
         [sys.executable, str(EMPACOTAMENTO / "gerar_pacote.py"), "--lista"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=ambiente,
         timeout=120,
         check=False,
     )
@@ -119,14 +126,23 @@ class TestPacoteLinux:
     @pytest.mark.parametrize("script", ["Instalar.sh", "Iniciar.sh", "Iniciar.command"])
     def test_scripts_de_shell_passam_no_syntax_check(self, script):
         """`sh -n` pega o erro que só apareceria na máquina do usuário."""
+        shell = shutil.which("sh") or ("/bin/sh" if Path("/bin/sh").is_file() else None)
+        if shell is None:
+            pytest.skip("Interpretador `sh` indisponível neste ambiente Windows.")
         resultado = subprocess.run(  # noqa: S603 - argumentos fixos, sem shell
-            [shutil.which("sh") or "/bin/sh", "-n", str(PACOTES / script)],
+            [shell, "-n", str(PACOTES / script)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
         )
         assert resultado.returncode == 0, resultado.stderr
 
+    @pytest.mark.skipif(
+        sys.platform.startswith("win"),
+        reason="Sistemas de arquivos Windows (NTFS) não usam bits POSIX de execução.",
+    )
     @pytest.mark.parametrize("script", ["Instalar.sh", "Iniciar.sh", "Iniciar.command"])
     def test_scripts_chegam_executaveis_no_pacote(self, script):
         """Zip e tar não preservam modo: o bit tem de estar no arquivo versionado."""
@@ -171,7 +187,11 @@ class TestMontagemDosPacotes:
             (macos / "BussolaPDV").write_text("#!/bin/sh\n", encoding="utf-8")
         return pasta
 
-    def test_windows_gera_zip_que_abre_sem_instalar(self, montador):
+    def test_windows_gera_zip_que_abre_sem_instalar(self, montador, monkeypatch):
+        # Evita disparar ISCC.exe/wix.exe reais quando pré-instalados no runner Windows
+        # (o dist/ aqui é falso e só contém um BussolaPDV.exe mínimo).
+        monkeypatch.setattr(montador, "_procurar_iscc", lambda: None)
+        monkeypatch.setattr(montador, "_procurar_wix", lambda: None)
         pasta = self._programa_falso(montador)
         gerados = montador.empacotar_windows(pasta)
         zip_gerado = next(caminho for caminho in gerados if caminho.suffix == ".zip")

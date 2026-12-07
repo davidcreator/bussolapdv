@@ -1,4 +1,4 @@
-Bússola Sistema PDV Open Source — aviso importante
+﻿Bússola Sistema PDV Open Source — aviso importante
 ==================================================
 
 1. Este programa está em PRÉ-ALFA. Ele NÃO é homologado fiscalmente e NÃO

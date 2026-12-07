@@ -3,3 +3,9 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+*.iss text eol=crlf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.rtf text eol=crlf
+empacotamento/AVISO.txt text eol=crlf
+empacotamento/LEIA-ME.txt text eol=crlf
