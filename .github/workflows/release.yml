@@ -1,0 +1,300 @@
+name: Publicar Release
+
+# Reúne os pacotes de instalação já compilados nos runners nativos (Windows,
+# Linux e macOS), gera um SHA256SUMS.txt unificado, atualiza as notas a partir
+# de docs/releases/<tag>.md e anexa tudo na GitHub Release.
+#
+# Mantido separado de `pacotes.yml` por contrato arquitetural validado em
+# `tests/test_pacotes.py` (`pacotes.yml` sobe apenas artefatos de CI).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release (ex.: v0.15.1)"
+        required: true
+        default: "v0.15.1"
+        type: string
+      run_windows:
+        description: "ID do run de Windows (vazio = mais recente com sucesso na main; 'pular' = ignorar)"
+        required: false
+        default: ""
+        type: string
+      run_linux:
+        description: "ID do run de Pacotes para Linux (vazio = mais recente com bussolapdv-linux; 'pular' = ignorar)"
+        required: false
+        default: ""
+        type: string
+      run_macos:
+        description: "ID do run de Pacotes para macOS (vazio = mais recente com bussolapdv-macos; 'pular' = ignorar)"
+        required: false
+        default: ""
+        type: string
+      publicar:
+        description: "Publicar release imediatamente (desmarcado = manter em rascunho)"
+        required: false
+        default: false
+        type: boolean
+      target:
+        description: "Branch ou commit alvo da release"
+        required: false
+        default: "main"
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  montar-release:
+    name: Reunir pacotes e atualizar Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Baixar artefatos, gerar SHA256SUMS unificado e enviar para a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REL_TAG: ${{ inputs.tag }}
+          REL_RUN_WINDOWS: ${{ inputs.run_windows }}
+          REL_RUN_LINUX: ${{ inputs.run_linux }}
+          REL_RUN_MACOS: ${{ inputs.run_macos }}
+          REL_PUBLICAR: ${{ inputs.publicar }}
+          REL_TARGET: ${{ inputs.target }}
+        run: |
+          python3 - <<'PY'
+          from __future__ import annotations
+
+          import hashlib
+          import json
+          import os
+          import re
+          import shutil
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          repo = os.environ["GH_REPO"]
+          tag = os.environ["REL_TAG"].strip()
+          target = os.environ["REL_TARGET"].strip() or "main"
+          publicar = os.environ["REL_PUBLICAR"].strip().lower() == "true"
+
+          if not re.fullmatch(r"v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", tag):
+              print(f"::error::Tag inválida: {tag!r}. Use o formato vX.Y.Z (ex.: v0.15.1).")
+              sys.exit(2)
+
+          versao = tag.lstrip("v")
+          eh_pre_alfa = versao.startswith("0.")
+          titulo = f"Bússola Sistema PDV {tag} — Pré-alfa" if eh_pre_alfa else f"Bússola Sistema PDV {tag}"
+
+          def gh_json(endpoint: str) -> dict:
+              out = subprocess.check_output(["gh", "api", endpoint], text=True)
+              return json.loads(out)
+
+          def encontrar_run(workflow_file: str, artifact_name: str, informado: str) -> tuple[str, str] | None:
+              valor = informado.strip()
+              if valor.lower() == "pular":
+                  print(f"::warning::Artefato '{artifact_name}' ignorado por solicitação do usuário.")
+                  return None
+              if valor:
+                  if not valor.isdigit():
+                      print(f"::error::ID de run inválido para {artifact_name}: {valor!r}")
+                      sys.exit(2)
+                  dados = gh_json(f"repos/{repo}/actions/runs/{valor}")
+                  arts = gh_json(f"repos/{repo}/actions/runs/{valor}/artifacts")["artifacts"]
+                  if not any(a["name"] == artifact_name and not a["expired"] for a in arts):
+                      print(f"::error::Run {valor} não possui artefato ativo '{artifact_name}'.")
+                      sys.exit(1)
+                  return valor, dados["head_sha"][:7]
+
+              runs = gh_json(
+                  f"repos/{repo}/actions/workflows/{workflow_file}/runs?branch=main&per_page=15"
+              )["workflow_runs"]
+              for r in runs:
+                  rid = str(r["id"])
+                  arts = gh_json(f"repos/{repo}/actions/runs/{rid}/artifacts")["artifacts"]
+                  if any(a["name"] == artifact_name and not a["expired"] for a in arts):
+                      return rid, r["head_sha"][:7]
+              print(f"::warning::Nenhum artefato ativo '{artifact_name}' encontrado em {workflow_file}.")
+              return None
+
+          fontes = [
+              ("windows", "windows.yml", "bussolapdv-windows", os.environ["REL_RUN_WINDOWS"]),
+              ("linux", "pacotes.yml", "bussolapdv-linux", os.environ["REL_RUN_LINUX"]),
+              ("macos", "pacotes.yml", "bussolapdv-macos", os.environ["REL_RUN_MACOS"]),
+          ]
+
+          staging = Path("staging")
+          assets_dir = Path("release-assets")
+          if staging.exists():
+              shutil.rmtree(staging)
+          if assets_dir.exists():
+              shutil.rmtree(assets_dir)
+          assets_dir.mkdir(parents=True)
+
+          extensoes_validas = (".exe", ".msi", ".zip", ".tar.gz", ".AppImage", ".dmg")
+          origens_usadas: list[tuple[str, str, str]] = []
+          shas_vistos: set[str] = set()
+
+          for plataforma, wf, artefato, informado in fontes:
+              achado = encontrar_run(wf, artefato, informado)
+              if not achado:
+                  continue
+              rid, sha = achado
+              origens_usadas.append((plataforma, rid, sha))
+              shas_vistos.add(sha)
+              destino_plat = staging / plataforma
+              destino_plat.mkdir(parents=True, exist_ok=True)
+              print(f"Baixando {artefato} do run {rid} (commit {sha})...")
+              subprocess.run(
+                  ["gh", "run", "download", rid, "-n", artefato, "-D", str(destino_plat)],
+                  check=True,
+              )
+              for arq in sorted(destino_plat.rglob("*")):
+                  if arq.is_file() and arq.name.endswith(extensoes_validas):
+                      alvo = assets_dir / arq.name
+                      shutil.copy2(arq, alvo)
+                      print(f"  + {arq.name} ({arq.stat().st_size / (1024 * 1024):.1f} MB)")
+
+          if len(shas_vistos) > 1:
+              print(
+                  f"::warning::Artefatos vieram de commits diferentes: {origens_usadas}. "
+                  "Confira antes de publicar a release."
+              )
+
+          ordem_sufixos = (
+              "-setup.exe",
+              "-setup.msi",
+              "-win64.zip",
+              ".tar.gz",
+              ".AppImage",
+              ".dmg",
+              "-macos.zip",
+          )
+
+          def chave_ordem(p: Path) -> tuple[int, str]:
+              for idx, suf in enumerate(ordem_sufixos):
+                  if p.name.endswith(suf):
+                      return (idx, p.name)
+              return (len(ordem_sufixos), p.name)
+
+          pacotes = sorted(assets_dir.iterdir(), key=chave_ordem)
+          if not pacotes:
+              print("::error::Nenhum pacote de instalação foi encontrado para anexar à Release.")
+              sys.exit(1)
+
+          linhas_hash: list[str] = []
+          for p in pacotes:
+              h = hashlib.sha256()
+              with p.open("rb") as fh:
+                  for bloco in iter(lambda: fh.read(1024 * 1024), b""):
+                      h.update(bloco)
+              linhas_hash.append(f"{h.hexdigest()}  {p.name}")
+
+          sha_file = assets_dir / "SHA256SUMS.txt"
+          sha_texto = "\n".join(linhas_hash)
+          sha_file.write_text(sha_texto + "\n", encoding="utf-8")
+          print("\n=== SHA256SUMS.txt ===\n" + sha_texto)
+
+          arquivo_notas = Path(f"docs/releases/{tag}.md")
+          if arquivo_notas.is_file():
+              notas = arquivo_notas.read_text(encoding="utf-8").replace("__VERSAO__", versao)
+              inicio = "<!-- SHA256SUMS:START -->"
+              fim = "<!-- SHA256SUMS:END -->"
+              i0 = notas.find(inicio)
+              i1 = notas.find(fim)
+              if i0 >= 0 and i1 > i0:
+                  cerca = "```"
+                  miolo = f"{inicio}\n{cerca}text\n{sha_texto}\n{cerca}\n{fim}"
+                  notas = notas[:i0] + miolo + notas[i1 + len(fim):]
+          else:
+              cerca = "```"
+              notas = (
+                  f"## {titulo}\n\n"
+                  f"### Verificação de integridade (SHA-256)\n\n"
+                  f"{cerca}text\n{sha_texto}\n{cerca}\n"
+              )
+
+          notas_tmp = Path("RELEASE_NOTES.md")
+          notas_tmp.write_text(notas, encoding="utf-8")
+
+          todos_arquivos = [str(p) for p in [*pacotes, sha_file]]
+          existe = subprocess.run(
+              ["gh", "release", "view", tag],
+              stdout=subprocess.DEVNULL,
+              stderr=subprocess.DEVNULL,
+          ).returncode == 0
+
+          if existe:
+              print(f"Atualizando release existente {tag}...")
+              subprocess.run(
+                  ["gh", "release", "upload", tag, *todos_arquivos, "--clobber"],
+                  check=True,
+              )
+              cmd_edit = [
+                  "gh", "release", "edit", tag,
+                  "--title", titulo,
+                  "--notes-file", str(notas_tmp),
+                  "--target", target,
+              ]
+              if eh_pre_alfa:
+                  cmd_edit.append("--prerelease")
+              if publicar:
+                  cmd_edit.append("--draft=false")
+              subprocess.run(cmd_edit, check=True)
+          else:
+              print(f"Criando nova release {tag} (publicar={publicar})...")
+              cmd_create = [
+                  "gh", "release", "create", tag, *todos_arquivos,
+                  "--target", target,
+                  "--title", titulo,
+                  "--notes-file", str(notas_tmp),
+              ]
+              if eh_pre_alfa:
+                  cmd_create.append("--prerelease")
+              if not publicar:
+                  cmd_create.append("--draft")
+              subprocess.run(cmd_create, check=True)
+
+          url_release = subprocess.check_output(
+              ["gh", "release", "view", tag, "--json", "url", "-q", ".url"],
+              text=True,
+          ).strip()
+          print(f"\nRelease pronta: {url_release}")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              linhas_md = [
+                  f"## Release `{tag}` ({'Publicada' if publicar else 'Rascunho'})",
+                  f"URL: {url_release}",
+                  "",
+                  "### Origem dos artefatos",
+                  "| Plataforma | Run | Commit |",
+                  "|---|---|---|",
+                  *[
+                      f"| {plat} | [#{rid}](https://github.com/{repo}/actions/runs/{rid}) | `{sha}` |"
+                      for plat, rid, sha in origens_usadas
+                  ],
+                  "",
+                  "### Arquivos anexados",
+                  "| Arquivo | Tamanho |",
+                  "|---|---|",
+                  *[
+                      f"| `{p.name}` | {p.stat().st_size / (1024 * 1024):.1f} MB |"
+                      for p in [*pacotes, sha_file]
+                  ],
+                  "",
+                  "### SHA256SUMS.txt",
+                  "```text",
+                  sha_texto,
+                  "```",
+              ]
+              Path(summary_path).write_text("\n".join(linhas_md) + "\n", encoding="utf-8")
+          PY

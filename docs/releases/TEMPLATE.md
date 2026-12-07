@@ -21,13 +21,13 @@
 
 | Sistema | Arquivo | Descrição |
 |---|---|---|
-| **Windows (x64)** | `BussolaPDV-__VERSAO__-setup.exe` | Instalador recomendado (Inno Setup 6, assistente pt-BR, por usuário). |
-| **Windows (x64)** | `BussolaPDV-__VERSAO__-setup.msi` | Windows Installer (WiX Toolset v5, suporta `msiexec /i ... /qn`). |
-| **Windows (x64)** | `BussolaPDV-__VERSAO__-win64.zip` | Versão portátil (extrair e abrir `BussolaPDV.exe`). |
-| **Windows (hashes)** | `SHA256SUMS.txt` | Hashes SHA-256 dos pacotes Windows. |
-| **Linux (x86_64)** | `BussolaPDV-__VERSAO__-linux-x86_64.tar.gz` | Pacote completo com `Instalar.sh` (sem `sudo`). |
-| **macOS** | `BussolaPDV-__VERSAO__-macos.dmg` | Imagem de disco com `BussolaPDV.app`. |
-| **macOS** | `BussolaPDV-__VERSAO__-macos.zip` | Arquivo compactado com `BussolaPDV.app`. |
+| **Windows (x64)** | [`BussolaPDV-__VERSAO__-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v__VERSAO__/BussolaPDV-__VERSAO__-setup.exe) | Instalador recomendado (Inno Setup 6, assistente pt-BR, por usuário). |
+| **Windows (x64)** | [`BussolaPDV-__VERSAO__-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v__VERSAO__/BussolaPDV-__VERSAO__-setup.msi) | Windows Installer (WiX Toolset v5, suporta `msiexec /i ... /qn`). |
+| **Windows (x64)** | [`BussolaPDV-__VERSAO__-win64.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v__VERSAO__/BussolaPDV-__VERSAO__-win64.zip) | Versão portátil (extrair e abrir `BussolaPDV.exe`). |
+| **Linux (x86_64)** | [`BussolaPDV-__VERSAO__-linux-x86_64.tar.gz`](https://github.com/davidcreator/bussolapdv/releases/download/v__VERSAO__/BussolaPDV-__VERSAO__-linux-x86_64.tar.gz) | Pacote completo com `Instalar.sh` (sem `sudo`). |
+| **macOS** | [`BussolaPDV-__VERSAO__-macos.dmg`](https://github.com/davidcreator/bussolapdv/releases/download/v__VERSAO__/BussolaPDV-__VERSAO__-macos.dmg) | Imagem de disco com `BussolaPDV.app`. |
+| **macOS** | [`BussolaPDV-__VERSAO__-macos.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v__VERSAO__/BussolaPDV-__VERSAO__-macos.zip) | Arquivo compactado com `BussolaPDV.app`. |
+| **Integridade** | [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v__VERSAO__/SHA256SUMS.txt) | Hashes SHA-256 de todos os pacotes anexados. |
 
 ---
 

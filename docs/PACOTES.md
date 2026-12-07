@@ -4,6 +4,17 @@ Este documento responde a duas perguntas: **qual é o jeito simples** de gerar o
 pacote e **qual é o passo a passo manual**, para quando o script não servir ou você
 quiser entender o que ele faz.
 
+> **Só quer baixar o instalador pronto?** Os pacotes oficiais da versão **`v0.15.1`** ficam em
+> **[GitHub Releases](https://github.com/davidcreator/bussolapdv/releases/tag/v0.15.1)**:
+> [Windows `.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.exe) ·
+> [Windows `.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.msi) ·
+> [Windows `.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-win64.zip) ·
+> [Linux `.tar.gz`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-linux-x86_64.tar.gz) ·
+> [macOS `.dmg`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-macos.dmg) ·
+> [macOS `.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-macos.zip) ·
+> [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/SHA256SUMS.txt).
+> Para publicar ou atualizar uma release, veja [RELEASES.md](RELEASES.md).
+
 ## A regra que não dá para contornar
 
 O PyInstaller **não faz compilação cruzada**. Ele empacota o Python e as

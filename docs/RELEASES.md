@@ -62,7 +62,30 @@ Ao receber a tag `v*`:
    - `bussolapdv-linux` → `BussolaPDV-X.Y.Z-linux-x86_64.tar.gz` (e `.AppImage`, se gerado)
    - `bussolapdv-macos` → `BussolaPDV-X.Y.Z-macos.dmg` e `BussolaPDV-X.Y.Z-macos.zip`
 
-## 5. Anexar Linux e macOS e publicar o rascunho
+## 5. Anexar Windows, Linux e macOS em um clique (`Publicar Release`)
+
+O workflow manual [`.github/workflows/release.yml`](../.github/workflows/release.yml) (**Actions →
+Publicar Release → Run workflow**) automatiza a reunião dos três sistemas operacionais em ~30 s,
+mantendo `pacotes.yml` sem publicação automática (contrato de `tests/test_pacotes.py`):
+
+1. Baixa `bussolapdv-windows`, `bussolapdv-linux` e `bussolapdv-macos` dos runs mais recentes na
+   `main` (ou dos IDs informados em `run_windows`, `run_linux`, `run_macos`; use `pular` se quiser
+   omitir alguma plataforma temporariamente).
+2. Calcula e gera um **`SHA256SUMS.txt` unificado** com todos os pacotes.
+3. Atualiza o corpo da Release com `docs/releases/<tag>.md` e injeta os hashes reais entre
+   `<!-- SHA256SUMS:START -->` e `<!-- SHA256SUMS:END -->`.
+4. Anexa todos os arquivos com `--clobber` mantendo como **rascunho** (`publicar: false`) ou
+   publicando imediatamente (`publicar: true`).
+
+Via CLI:
+
+```bash
+gh workflow run release.yml -f tag=v0.15.1 -f publicar=false
+# Para publicar direto (ativa os links /releases/download/v0.15.1/...):
+gh workflow run release.yml -f tag=v0.15.1 -f publicar=true
+```
+
+### Alternativa manual (sem usar `release.yml`)
 
 1. Baixe os artefatos `bussolapdv-linux` e `bussolapdv-macos` no run de `Pacotes` (via navegador ou
    `gh run download <RUN_ID>`).
