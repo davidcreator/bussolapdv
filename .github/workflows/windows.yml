@@ -326,8 +326,24 @@ jobs:
         run: |
           $tag = $env:GITHUB_REF_NAME
           $versao = (python -c "import bussola_pdv; print(bussola_pdv.__version__)").Trim()
-          $hashes = Get-Content "dist\instalador\SHA256SUMS.txt" -Raw
-          $notas = @'
+          $hashes = (Get-Content "dist\instalador\SHA256SUMS.txt" -Raw).Trim()
+          $ehPreAlfa = $versao.StartsWith("0.")
+          $titulo = if ($ehPreAlfa) { "Bússola Sistema PDV $tag — Pré-alfa" } else { "Bússola Sistema PDV $tag" }
+
+          $arquivoNotas = "docs\releases\$tag.md"
+          if (Test-Path $arquivoNotas) {
+            $notas = (Get-Content $arquivoNotas -Raw -Encoding UTF8).Replace("__VERSAO__", $versao)
+            $inicio = "<!-- SHA256SUMS:START -->"
+            $fim = "<!-- SHA256SUMS:END -->"
+            $i0 = $notas.IndexOf($inicio)
+            $i1 = $notas.IndexOf($fim)
+            if ($i0 -ge 0 -and $i1 -gt $i0) {
+              $cerca = '```'
+              $miolo = "$inicio`n${cerca}text`n$hashes`n${cerca}`n$fim"
+              $notas = $notas.Substring(0, $i0) + $miolo + $notas.Substring($i1 + $fim.Length)
+            }
+          } else {
+            $notas = @'
           ## Instaladores Windows (x64) — Bússola Sistema PDV __VERSAO__
 
           > **Pré-alfa (sem emissão fiscal):** confira os limites em `docs/INSTALACAO_WINDOWS.md`.
@@ -342,18 +358,25 @@ jobs:
           ```text
           __HASHES__
           ```
-          '@.Replace("__VERSAO__", $versao).Replace("__HASHES__", $hashes.Trim())
+          '@.Replace("__VERSAO__", $versao).Replace("__HASHES__", $hashes)
+          }
+
+          $notasTmp = "dist\instalador\RELEASE_NOTES.md"
+          [System.IO.File]::WriteAllText($notasTmp, $notas, (New-Object System.Text.UTF8Encoding($false)))
+
           $arquivos = @(
             "dist\instalador\BussolaPDV-$versao-setup.exe",
             "dist\instalador\BussolaPDV-$versao-setup.msi",
             "dist\BussolaPDV-$versao-win64.zip",
             "dist\instalador\SHA256SUMS.txt"
           )
-          $existe = gh release view $tag 2>$null
+          $flagsPre = if ($ehPreAlfa) { @("--prerelease") } else { @() }
+          gh release view $tag >$null 2>&1
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag @arquivos --clobber
+            gh release edit $tag --title $titulo --notes-file $notasTmp @flagsPre
           } else {
-            gh release create $tag @arquivos --draft --title "Bússola Sistema PDV $tag" --notes $notas
+            gh release create $tag @arquivos --draft --title $titulo --notes-file $notasTmp @flagsPre
           }
 
       - name: Aviso de assinatura

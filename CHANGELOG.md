@@ -23,6 +23,14 @@ Formato inspirado em Keep a Changelog; versionamento semântico a partir de rele
   1024 px) em vez de depender apenas do redimensionamento de um único PNG 450×450.
 - **`adicionar_fundo_branco_svg()`** em `ferramentas/gerar_qr_pix.py` e testes de regressão em
   `tests/test_doacoes.py` garantindo fundo branco explícito antes do `<path id="qr-path">`.
+- **Estrutura completa de GitHub Releases**: `.github/release.yml` (categorização automática em
+  pt-BR), workflow manual `.github/workflows/release.yml` (*Publicar Release*, que reúne artefatos
+  de Windows, Linux e macOS, gera `SHA256SUMS.txt` unificado e anexa tudo na Release), notas
+  oficiais em `docs/releases/v0.15.1.md`, modelo `docs/releases/TEMPLATE.md`, guia
+  `docs/RELEASES.md`, links diretos de download em `README.md`, `docs/INSTALACAO_WINDOWS.md` e
+  `docs/PACOTES.md`, testes de contrato em `tests/test_releases.py` e suporte em
+  `.github/workflows/windows.yml` para carregar `docs/releases/<tag>.md` injetando `SHA256SUMS.txt`
+  automaticamente via `--notes-file`.
 
 ### Alterado
 

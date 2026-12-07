@@ -1,0 +1,52 @@
+# Configuração de geração automática de notas de release do GitHub
+# (botão "Generate release notes" em Releases).
+# Referência: https://docs.github.com/repositories/releasing-projects-on-github/automatically-generated-release-notes
+
+changelog:
+  exclude:
+    labels:
+      - duplicate
+      - invalid
+      - wontfix
+      - ignore-for-release
+    authors:
+      - dependabot
+  categories:
+    - title: "Novidades e recursos"
+      labels:
+        - enhancement
+        - feature
+        - novidade
+    - title: "Empacotamento e instaladores"
+      labels:
+        - packaging
+        - empacotamento
+        - windows
+        - linux
+        - macos
+    - title: "Correções"
+      labels:
+        - bug
+        - fix
+        - correcao
+    - title: "Identidade visual e interface"
+      labels:
+        - ui
+        - design
+        - acessibilidade
+    - title: "Segurança e auditoria"
+      labels:
+        - security
+        - seguranca
+    - title: "Documentação"
+      labels:
+        - documentation
+        - docs
+    - title: "Testes e CI"
+      labels:
+        - ci
+        - tests
+        - testes
+    - title: "Outras alterações"
+      labels:
+        - "*"

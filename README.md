@@ -22,6 +22,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/davidcreator/bussolapdv/releases">Releases (Downloads)</a> ·
   <a href="docs/INSTALACAO_WINDOWS.md">Instalação Windows</a> ·
   <a href="docs/PACOTES.md">Linux e macOS</a> ·
   <a href="manual/index.html">Manual do usuário</a> ·
@@ -385,14 +386,27 @@ Há dois caminhos. O guia completo, com passo a passo para leigo, solução de
 problemas e checklist de validação, está em
 **[docs/INSTALACAO_WINDOWS.md](docs/INSTALACAO_WINDOWS.md)**.
 
+### Downloads prontos — `v0.15.1` (Windows, Linux e macOS)
+
+Todos os pacotes ficam publicados em **[GitHub Releases (`v0.15.1`)](https://github.com/davidcreator/bussolapdv/releases/tag/v0.15.1)** (ou veja [todas as releases](https://github.com/davidcreator/bussolapdv/releases)):
+
+| Sistema | Pacote | Observação |
+|---|---|---|
+| **Windows (x64)** | [`BussolaPDV-0.15.1-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.exe) | **Recomendado** — Inno Setup 6, assistente pt-BR, por usuário |
+| **Windows (x64)** | [`BussolaPDV-0.15.1-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.msi) | WiX Toolset v5 — suporta `msiexec /i ... /qn` |
+| **Windows (x64)** | [`BussolaPDV-0.15.1-win64.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-win64.zip) | Portátil — extraia e abra `BussolaPDV.exe` |
+| **Linux (x86_64)** | [`BussolaPDV-0.15.1-linux-x86_64.tar.gz`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-linux-x86_64.tar.gz) | Extraia e execute `./Instalar.sh` (sem `sudo`) |
+| **macOS** | [`BussolaPDV-0.15.1-macos.dmg`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-macos.dmg) · [`.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-macos.zip) | Arraste `BussolaPDV.app` para *Aplicativos* |
+| **Integridade** | [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/SHA256SUMS.txt) | Hashes SHA-256 para conferir antes de executar |
+
 ### Windows — instalador (mais simples)
 
-Baixe `BussolaPDV-<versão>-setup.exe` (Inno Setup), `BussolaPDV-<versão>-setup.msi`
-(Windows Installer) ou o `.zip` portátil nas
+Baixe [`BussolaPDV-0.15.1-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.exe) (Inno Setup), [`BussolaPDV-0.15.1-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.msi)
+(Windows Installer) ou o [`.zip` portátil](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-win64.zip) nas
 [Releases](https://github.com/davidcreator/bussolapdv/releases), execute e siga o assistente.
 Na primeira abertura o próprio programa pede o nome da loja e cria o Admin Master.
 O binário **não é assinado digitalmente**: o SmartScreen avisa na primeira execução — o guia
-explica por quê e como conferir o `SHA256SUMS.txt`.
+explica por quê e como conferir o [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/SHA256SUMS.txt).
 
 Os artefatos saem do workflow [`.github/workflows/windows.yml`](.github/workflows/windows.yml)
 (runner `windows-latest`, inclusive criando rascunho de Release ao enviar uma tag `v*`) ou do seu
@@ -517,7 +531,7 @@ manual/index.html  manual do usuário em um arquivo só, gerado por `make manual
 empacotamento/     PyInstaller (.spec, ícones, metadados), Inno Setup (.iss), WiX v5 (.wxs),
                    build_windows.ps1, gerar_instalador.bat e gerar_pacote.py
 docs/              análise do repositório de origem, decisões (ADRs), interface, exportação,
-                   impressão, instalação no Windows, doações (qr-pix.svg), plano e capturas
+                   impressão, instalação no Windows, releases, doações (qr-pix.svg), plano e capturas
 ```
 
 ## Limites explícitos

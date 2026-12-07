@@ -38,15 +38,17 @@ Três caminhos possíveis. Escolha **um**:
 ## Caminho A — usar o instalador pronto
 
 1. Baixe da página de *Releases* do repositório oficial
-   (<https://github.com/davidcreator/bussolapdv/releases>) **um** destes arquivos:
-   - `BussolaPDV-<versão>-setup.exe` — instalador recomendado (Inno Setup 6,
+   (<https://github.com/davidcreator/bussolapdv/releases/tag/v0.15.1> — ou
+   <https://github.com/davidcreator/bussolapdv/releases>) **um** destes arquivos:
+   - [`BussolaPDV-0.15.1-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.exe) — instalador recomendado (Inno Setup 6,
      assistente em português com escolha de pasta e atalho na Área de Trabalho);
-   - `BussolaPDV-<versão>-setup.msi` — instalador padrão Windows Installer
+   - [`BussolaPDV-0.15.1-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.msi) — instalador padrão Windows Installer
      (WiX Toolset v5, também em português; ideal para instalação silenciosa em
-     lote com `msiexec /i BussolaPDV-<versão>-setup.msi /qn`);
-   - `BussolaPDV-<versão>-win64.zip` — versão portátil, para rodar sem instalar
+     lote com `msiexec /i BussolaPDV-0.15.1-setup.msi /qn`);
+   - [`BussolaPDV-0.15.1-win64.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-win64.zip) — versão portátil, para rodar sem instalar
      (descompacte em uma pasta sua, por exemplo `C:\BussolaPDV`, e dê dois
-     cliques em `BussolaPDV.exe`).
+     cliques em `BussolaPDV.exe`);
+   - [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/SHA256SUMS.txt) — hashes SHA-256 para conferir a integridade do download.
 2. Se baixou o `setup.exe`, execute-o. Vai aparecer um aviso azul do Windows
    (“O Windows protegeu o computador”) porque **o arquivo não tem assinatura
    digital** — veja [SmartScreen e antivírus](#smartscreen-e-antivírus) antes de
@@ -501,8 +503,8 @@ consequências previsíveis:
 1. **SmartScreen** mostra “O Windows protegeu o computador” na primeira execução.
    Confira que o arquivo veio das *Releases* oficiais do repositório e clique em
    **Mais informações** → **Executar assim mesmo**. O SHA-256 de cada artefato
-   fica no corpo da Release; compare com
-   `Get-FileHash .\BussolaPDV-0.4.0-setup.exe -Algorithm SHA256`.
+   fica no corpo da Release (e em `SHA256SUMS.txt`); compare com
+   `Get-FileHash .\BussolaPDV-0.15.1-setup.exe -Algorithm SHA256`.
 2. **Antivírus** pode sinalizar o executável do PyInstaller por heurística
    (“programa desconhecido que cria outros arquivos”). Isso é comportamento
    normal de binário Python congelado sem assinatura. Se a política da sua loja
