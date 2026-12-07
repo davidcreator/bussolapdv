@@ -83,9 +83,18 @@ jobs:
 
       - name: Lint e tipos
         if: ${{ inputs.pular_testes != true }}
+        shell: pwsh
         run: |
           python -m ruff check --output-format=github src tests
-          python -m mypy
+          if ($LASTEXITCODE -ne 0) { throw "ruff falhou" }
+          $saidaMypy = python -m mypy 2>&1
+          $saidaMypy | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) {
+            foreach ($ln in ($saidaMypy | Where-Object { $_ -match ": error:" } | Select-Object -First 8)) {
+              Write-Host "::error title=mypy::$ln"
+            }
+            throw "mypy falhou"
+          }
 
       - name: Ícone e imagens do assistente
         env:
@@ -93,7 +102,15 @@ jobs:
         run: python empacotamento/gerar_icone.py
 
       - name: PyInstaller (onedir, sem console)
-        run: python -m PyInstaller --noconfirm --clean empacotamento/bussola.spec
+        shell: pwsh
+        run: |
+          $saidaPy = python -m PyInstaller --noconfirm --clean empacotamento/bussola.spec 2>&1
+          $saidaPy | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) {
+            $resumo = (($saidaPy | Select-Object -Last 8) -join " | ")
+            Write-Host "::error title=PyInstaller::$resumo"
+            throw "PyInstaller falhou com código $LASTEXITCODE"
+          }
 
       - name: Preparar arquivos de apoio no pacote portátil
         shell: pwsh

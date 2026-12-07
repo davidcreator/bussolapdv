@@ -78,7 +78,13 @@ def _enviar_windows(nome: str, dados: bytes) -> None:
         """`ctypes.get_last_error` só existe no Windows; fora dele, zero."""
         return int(getattr(ctypes, "get_last_error", lambda: 0)())
 
-    spooler = ctypes.WinDLL("winspool.drv", use_last_error=True)  # type: ignore[attr-defined]
+    win_dll = getattr(ctypes, "WinDLL", None)
+    if win_dll is None:
+        raise ErroImpressao(
+            "Envio cru via winspool.drv só está disponível no Windows.",
+            detalhe={"motivo": "plataforma_incompativel"},
+        )
+    spooler = win_dll("winspool.drv", use_last_error=True)
 
     class DocInfo1(ctypes.Structure):  # espelha a DOC_INFO_1 do Win32
         _fields_ = [
