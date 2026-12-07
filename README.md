@@ -22,6 +22,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/davidcreator/bussolapdv/releases">Releases (Downloads)</a> ·
   <a href="docs/INSTALACAO_WINDOWS.md">Instalação Windows</a> ·
   <a href="docs/PACOTES.md">Linux e macOS</a> ·
   <a href="manual/index.html">Manual do usuário</a> ·
@@ -517,7 +518,7 @@ manual/index.html  manual do usuário em um arquivo só, gerado por `make manual
 empacotamento/     PyInstaller (.spec, ícones, metadados), Inno Setup (.iss), WiX v5 (.wxs),
                    build_windows.ps1, gerar_instalador.bat e gerar_pacote.py
 docs/              análise do repositório de origem, decisões (ADRs), interface, exportação,
-                   impressão, instalação no Windows, doações (qr-pix.svg), plano e capturas
+                   impressão, instalação no Windows, releases, doações (qr-pix.svg), plano e capturas
 ```
 
 ## Limites explícitos
