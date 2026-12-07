@@ -1,10 +1,13 @@
-"""Gera o ícone da instalação Windows a partir do **logo oficial** do programa.
+"""Gera os ícones da instalação a partir dos **arquivos oficiais** do programa.
 
 Antes (até a v0.10.1) este script desenhava uma bússola genérica com `QPainter`
-porque não havia logo. Agora existe: `src/bussola_pdv/recursos/logo_mini.png`
-(a bússola com o "B"). O script **não redesenha nada** — escala o arquivo oficial,
-que é a única forma de o ícone do executável e o do menu lateral serem o mesmo
-desenho (ADR-028).
+porque não havia logo. Agora os arquivos oficiais ficam em
+`src/bussola_pdv/recursos/` (`favicon-16x16.png`, `favicon-32x32.png`,
+`icon-144x144.png`, `apple-touch-icon.png`, `icon-192x192.png`, `logo_mini.png`,
+`icon-512x512.png` e `icon-1024x1024.png`). O script **não redesenha nada** —
+aproveita o PNG nativo quando a resolução coincide e reduz a partir de
+`icon-1024x1024.png` (sem *upscale*, com fallback para `logo_mini.png`) nos
+demais tamanhos (ADR-028).
 
 O que é produzido:
 
@@ -42,6 +45,21 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 TAMANHOS = (16, 24, 32, 48, 64, 128, 256)
 
+#: Arquivos nativos por resolução em `src/bussola_pdv/recursos/`. Quando o lado
+#: pedido coincide com um arquivo pronto, ele é usado diretamente (sem reescalar);
+#: para tamanhos intermediários (24, 48, 64, 128, 256…), reduzimos a partir de
+#: `icon-1024x1024.png` (evitando *upscale*).
+ICONES_NATIVOS: dict[int, str] = {
+    16: "favicon-16x16.png",
+    32: "favicon-32x32.png",
+    144: "icon-144x144.png",
+    180: "apple-touch-icon.png",
+    192: "icon-192x192.png",
+    450: "logo_mini.png",
+    512: "icon-512x512.png",
+    1024: "icon-1024x1024.png",
+}
+
 #: Fundo das imagens do assistente de instalação. O Inno Setup desenha BMP sem
 #: transparência; fundo branco é o do próprio assistente.
 FUNDO_INSTALADOR = "#FFFFFF"
@@ -50,14 +68,25 @@ LADO_PEQUENO = 55
 LATERAL = (164, 314)
 
 
-def _recursos():
-    """Importa o pacote só depois de resolver o caminho (roda sem `pip install`)."""
+def _pasta_recursos() -> Path:
+    """Resolve `bussola_pdv/recursos` sem exigir `pip install` prévio."""
     raiz_src = RAIZ / "src"
     if str(raiz_src) not in sys.path:
         sys.path.insert(0, str(raiz_src))
-    from bussola_pdv.ui.identidade import LOGO_MINI, pasta_de_recursos
+    from bussola_pdv.ui.identidade import pasta_de_recursos
 
-    return pasta_de_recursos() / LOGO_MINI, LOGO_MINI
+    return pasta_de_recursos()
+
+
+def _recursos():
+    """Devolve a matriz quadrada de maior resolução (`icon-1024x1024.png` ou `logo_mini.png`)."""
+    pasta = _pasta_recursos()
+    mestre = pasta / "icon-1024x1024.png"
+    if mestre.is_file():
+        return mestre, mestre.name
+    from bussola_pdv.ui.identidade import LOGO_MINI
+
+    return pasta / LOGO_MINI, LOGO_MINI
 
 
 def _garantir_aplicacao() -> None:
@@ -69,17 +98,22 @@ def _garantir_aplicacao() -> None:
 
 
 def _imagem(tamanho: int):
-    """Logo oficial escalado para um quadrado `tamanho`×`tamanho`, sem tocar o desenho."""
+    """Logo oficial em `tamanho`×`tamanho`: usa PNG nativo quando existe ou reduz da matriz."""
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QImage, QPainter, QPixmap
 
-    origem, _nome = _recursos()
+    pasta = _pasta_recursos()
+    nome_nativo = ICONES_NATIVOS.get(tamanho)
+    origem = pasta / nome_nativo if nome_nativo and (pasta / nome_nativo).is_file() else _recursos()[0]
     fonte = QPixmap(str(origem))
     if fonte.isNull():  # pragma: no cover - arquivo corrompido no repositório
         raise SystemExit(f"Logo do programa ilegível: {origem}")
 
-    # O arquivo é quadrado (450×450) com folga transparente em volta: escalar
-    # direto para o quadro mantém a mesma margem em todos os tamanhos.
+    if fonte.width() == tamanho and fonte.height() == tamanho:
+        return fonte.toImage().convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
+
+    # A matriz é quadrada (1024×1024) com folga transparente em volta: reduzir
+    # direto para o quadro mantém a mesma margem e nitidez em todos os tamanhos.
     escalado = fonte.scaled(
         tamanho,
         tamanho,

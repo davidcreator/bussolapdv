@@ -51,9 +51,22 @@ def tinta_do_simbolo(primaria: str) -> str:
 LOGO_MINI = "logo_mini.png"
 LOGO_COMERCIAL = "logo_comercial.png"
 
-#: Proporção da assinatura horizontal (296×132). Serve para dimensionar sem
-#: perguntar à imagem toda vez.
-PROPORCAO_COMERCIAL = 296 / 132
+#: Ícones quadrados oficiais carregados no `QIcon` multi-resolução da janela.
+#: Ter cada tamanho pronto evita que Windows/Linux/macOS borrem o ícone ao
+#: reduzir um único PNG para 16×16 ou 32×32.
+ICONES_JANELA: tuple[tuple[int, str], ...] = (
+    (16, "favicon-16x16.png"),
+    (32, "favicon-32x32.png"),
+    (144, "icon-144x144.png"),
+    (192, "icon-192x192.png"),
+    (450, LOGO_MINI),
+    (512, "icon-512x512.png"),
+    (1024, "icon-1024x1024.png"),
+)
+
+#: Proporção da assinatura horizontal (1024×451, derivada da matriz 3072×1352).
+#: Serve para dimensionar sem perguntar à imagem toda vez.
+PROPORCAO_COMERCIAL = 1024 / 451
 
 #: Folga em volta do símbolo dentro do quadrado branco do menu (px lógicos).
 FOLGA_MONOGRAMA = 4
@@ -83,6 +96,18 @@ def caminho_do_logo(nome: str) -> Path:
             "src/bussola_pdv/recursos/ e copiados no build por empacotamento/bussola.spec."
         )
     return caminho
+
+
+def caminhos_icones_janela() -> list[tuple[int, Path]]:
+    """Lista `(lado_px, caminho)` dos ícones oficiais disponíveis no pacote."""
+    base = pasta_de_recursos()
+    encontrados = [(lado, base / nome) for lado, nome in ICONES_JANELA if (base / nome).is_file()]
+    if not encontrados:
+        raise FileNotFoundError(
+            f"Nenhum ícone oficial encontrado em {base}. Os ícones são versionados em "
+            "src/bussola_pdv/recursos/ e copiados no build por empacotamento/bussola.spec."
+        )
+    return encontrados
 
 
 def _pintar(pixmap: QPixmap, cor: str) -> QPixmap:
@@ -273,11 +298,13 @@ class RotuloLogo(QLabel):
 __all__ = [
     "CONTRASTE_DO_SIMBOLO",
     "FOLGA_MONOGRAMA",
+    "ICONES_JANELA",
     "LOGO_COMERCIAL",
     "LOGO_MINI",
     "PROPORCAO_COMERCIAL",
     "RotuloLogo",
     "caminho_do_logo",
+    "caminhos_icones_janela",
     "logo_comercial",
     "logo_da_loja",
     "pasta_de_recursos",

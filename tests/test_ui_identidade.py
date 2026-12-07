@@ -211,6 +211,9 @@ class TestIconeDoPrograma:
         aplicacao = criar_aplicacao(["teste-icone"])
         icone = aplicacao.windowIcon()
         assert not icone.isNull()
-        # O Qt serve a única resolução do PNG (450×450); o Windows reduz.
-        assert {tamanho.width() for tamanho in icone.availableSizes()} == {450}
+        # O QIcon carrega o conjunto oficial multi-resolução para evitar borrão
+        # ao reduzir para 16×16 ou 32×32 na barra de tarefas e diálogos.
+        esperados = {lado for lado, _ in identidade.ICONES_JANELA}
+        assert {tamanho.width() for tamanho in icone.availableSizes()} == esperados
         assert icone.pixmap(32, 32).width() == 32
+        assert icone.pixmap(16, 16).width() == 16
