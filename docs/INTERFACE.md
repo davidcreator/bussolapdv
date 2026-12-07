@@ -61,7 +61,7 @@ na tela de tema; se o branco sobre a primária não passar, o texto do botão vi
 | Faixa dos diálogos de ação (*Confirmar ação*, *Ação excepcional*) | logo + título ao lado | 34 px |
 | Primeiro uso | assinatura comercial + título "instalação" | 34 px |
 | Topo da coluna da Administração | assinatura oficial, **sempre** a do Bússola | 24 px |
-| Ícone do programa (janela e `.exe`) | `logo_mini.png` / `bussola.ico` | 16→256 px |
+| Ícone do programa (janela e `.exe`) | `ICONES_JANELA` (`favicon-*.png`, `icon-*.png`, `logo_mini.png`) / `bussola.ico` | 16→1024 px (janela) / 16→256 px (`.ico`) |
 
 O logo da loja (`logo_data_uri`, enviado em *Marca e tema*) substitui o oficial em **tudo** no
 programa do usuário; a Administração ignora esse logo de propósito. O logo oficial é tingido — é de

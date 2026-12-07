@@ -45,6 +45,7 @@ apenas a biblioteca padrão — `--sem-arquivo` funciona em qualquer Python 3.10
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import unicodedata
 from decimal import Decimal, InvalidOperation
@@ -247,6 +248,34 @@ def conferir(payload: str) -> None:
 
 
 # -- desenho do QR --------------------------------------------------------------
+def adicionar_fundo_branco_svg(svg: str) -> str:
+    """Garante fundo branco explícito no SVG para leitura em tema claro e escuro.
+
+    O ``SvgPathImage`` do pacote ``qrcode`` desenha apenas os módulos pretos sobre
+    fundo transparente; em tema escuro (como o GitHub) o QR some. Os aplicativos
+    de banco esperam módulos escuros sobre fundo claro com zona de silêncio
+    (*quiet zone*) preservada — por isso não invertemos as cores, apenas pintamos
+    um cartão branco atrás do ``<path>``.
+    """
+    if 'id="qr-bg"' in svg:
+        return svg
+    correspondencia = re.search(r'viewBox="0\s+0\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)"', svg)
+    if correspondencia:
+        largura = float(correspondencia.group(1))
+        altura = float(correspondencia.group(2))
+        borda = 0.5
+        meio = borda / 2
+        fundo = (
+            f'<rect id="qr-bg" x="{meio:g}" y="{meio:g}" '
+            f'width="{largura - borda:g}" height="{altura - borda:g}" '
+            f'rx="2.5" ry="2.5" fill="#FFFFFF" stroke="#D0D7DE" '
+            f'stroke-width="{borda:g}" />'
+        )
+    else:
+        fundo = '<rect id="qr-bg" width="100%" height="100%" fill="#FFFFFF" />'
+    return re.sub(r"(<svg\b[^>]*>)", rf"\1{fundo}", svg, count=1)
+
+
 def gravar_qr(payload: str, destino: Path, *, formato: str | None = None) -> Path:
     """Desenha o QR em ``destino`` (SVG por padrão, PNG com Pillow instalado)."""
     try:
@@ -275,6 +304,8 @@ def gravar_qr(payload: str, destino: Path, *, formato: str | None = None) -> Pat
 
         imagem = qr.make_image(image_factory=SvgPathImage)
         imagem.save(str(destino))
+        conteudo = destino.read_text(encoding="utf-8")
+        destino.write_text(adicionar_fundo_branco_svg(conteudo), encoding="utf-8")
     elif formato == "png":
         imagem = qr.make_image(fill_color="black", back_color="white")
         imagem.save(str(destino))

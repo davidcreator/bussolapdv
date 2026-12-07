@@ -2,6 +2,58 @@
 
 Formato inspirado em Keep a Changelog; versionamento semântico a partir de releases executáveis.
 
+## [Não lançado] — 2026-12-07 — Identidade visual em alta resolução, destaque de doações e instaladores Windows
+
+### Adicionado
+
+- **Instalador corporativo Windows `.msi` (WiX v5)** em `empacotamento/instalador.wxs` e atalho de
+  build local `empacotamento/gerar_instalador.bat`, ao lado do instalador `.exe` (Inno Setup 6) e do
+  pacote portátil `.zip`, com `empacotamento/licenca.rtf` e verificação `SHA256SUMS.txt` no workflow
+  `.github/workflows/windows.yml` (PR #1).
+- **Conjunto completo de logotipos e ícones oficiais** em `src/bussola_pdv/recursos/`: matrizes em
+  alta resolução (`logo-bussola-pdv-completo.png` 3072×1352 e `logo-bussolapdv-mini.png` 2547×2564),
+  ícones dedicados (`favicon-16x16.png`, `favicon-32x32.png`, `icon-144x144.png`,
+  `apple-touch-icon.png`, `icon-192x192.png`, `icon-512x512.png`, `icon-1024x1024.png`) e
+  `mini-logo.png`.
+- **Variante clara do logotipo para tema escuro** em `docs/logo-bussola-pdv-claro.png` (1024×451,
+  tinta `#E6EDF3` sobre transparência), usada automaticamente pelo `README.md` via `<picture>` com
+  `prefers-color-scheme: dark`.
+- **`ICONES_JANELA` e `caminhos_icones_janela()`** em `src/bussola_pdv/ui/identidade.py`: a janela
+  desktop (`ui/app.py`) agora registra um `QIcon` multi-resolução (16, 32, 144, 192, 450, 512 e
+  1024 px) em vez de depender apenas do redimensionamento de um único PNG 450×450.
+- **`adicionar_fundo_branco_svg()`** em `ferramentas/gerar_qr_pix.py` e testes de regressão em
+  `tests/test_doacoes.py` garantindo fundo branco explícito antes do `<path id="qr-path">`.
+
+### Alterado
+
+- **`src/bussola_pdv/recursos/logo_comercial.png`** atualizado de 298×132 para **1024×451** (68 KB,
+  abaixo do limite de 200 KB de `Marca`), derivado da matriz oficial `logo-bussola-pdv-completo.png`
+  em tinta única `#334476`, com `PROPORCAO_COMERCIAL = 1024 / 451`.
+- **`empacotamento/gerar_icone.py`** atualizado para usar os PNGs nativos quando a resolução coincide
+  (16, 32, 512 e 1024 px) e reduzir a partir de `icon-1024x1024.png` (sem *upscale*) nos demais
+  tamanhos; regerados `empacotamento/bussola.ico`, `empacotamento/bussola.icns`,
+  `empacotamento/bussola.png`, `empacotamento/instalador_pequeno.bmp` e
+  `empacotamento/instalador_lateral.bmp`.
+- **`README.md` atualizado**: logotipo oficial no topo (legível em tema claro e escuro), badges de
+  versão/licença/CI/PIX, **seção de contribuição e Doações (PIX) em destaque** com o QR Code real
+  (`docs/doacoes/qr-pix.svg`) e os dados publicados em `CONTRIBUINDO.md`, além da atualização de
+  referências antigas (`v0.14.0` → `v0.15.1`, estrutura com `recursos/`, contagem de testes, limites
+  explícitos e licença).
+- **Documentação atualizada**: `docs/INSTALACAO_WINDOWS.md`, `empacotamento/LEIA-ME.md`,
+  `docs/IDENTIDADE_PROJETO.md`, `docs/INTERFACE.md` e `src/bussola_pdv/recursos/__init__.py`.
+
+### Corrigido
+
+- **QR Code PIX invisível em tema escuro (`docs/doacoes/qr-pix.svg`)**: adicionado cartão de fundo
+  branco sólido (`#FFFFFF`) com borda sutil (`#D0D7DE`) e zona de silêncio (*quiet zone*) preservada
+  atrás do `<path id="qr-path" fill="#000000">` — sem alterar o payload PIX — garantindo contraste e
+  leitura por aplicativos de banco em temas claro e escuro.
+- **CI e estabilidade no Windows (PR #1)**: fechamento seguro da conexão SQLite em erro de `PRAGMA`
+  (`infra/sqlite/conexao.py`), registro do log `401` antes do envio da resposta na API
+  (`infra/api/servidor.py`), eliminação de `# type: ignore` não utilizado no `mypy` multiplataforma
+  (`linux`/`win32`/`darwin`), endurecimento do script Inno Setup 6 (`instalador.iss`), padronização
+  CRLF/UTF-8 BOM em `.gitattributes` e anotações `::error::` no workflow `windows.yml`.
+
 ## [0.15.1] — 2026-11-11 — CI verde: o que o ambiente do CI mostrou e a máquina de quem escreve escondia
 
 O CI ficou vermelho depois da v0.15.0 e a investigação achou **três defeitos reais** — nenhum deles

@@ -25,6 +25,7 @@ logger = logging.getLogger(__name__)
 
 
 def criar_aplicacao(argv: list[str] | None = None) -> QApplication:
+    from PySide6.QtCore import QSize
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication
 
@@ -32,17 +33,21 @@ def criar_aplicacao(argv: list[str] | None = None) -> QApplication:
     app = existente if isinstance(existente, QApplication) else QApplication(argv or sys.argv)
     app.setApplicationName("Bússola Sistema PDV Open Source")
     app.setOrganizationName("Bússola Sistema PDV Open Source")
-    # Ícone oficial em todas as janelas (barra de tarefas, Alt+Tab e diálogos).
-    # O `.exe` já carrega o ícone do recurso Windows; isto cobre quem roda do código.
+    # Ícone oficial multi-resolução em todas as janelas (barra de tarefas, Alt+Tab
+    # e diálogos). O `.exe` já carrega o ícone do recurso Windows; isto cobre quem
+    # roda do código e entrega o tamanho exato em cada densidade de tela.
     # Ícone ausente **não** impede o login: vira aviso no log e a interface segue.
-    from .identidade import LOGO_MINI, caminho_do_logo
+    from .identidade import caminhos_icones_janela
 
     try:
-        caminho_icone = caminho_do_logo(LOGO_MINI)
+        icones = caminhos_icones_janela()
     except OSError as exc:
         logger.warning("Ícone do programa indisponível (%s); seguindo sem ele.", exc)
     else:
-        app.setWindowIcon(QIcon(str(caminho_icone)))
+        icone = QIcon()
+        for lado, caminho_icone in icones:
+            icone.addFile(str(caminho_icone), QSize(lado, lado))
+        app.setWindowIcon(icone)
     fixar_aparencia_clara(app)
     app.setStyleSheet(FOLHA_ESTILO)
     return app

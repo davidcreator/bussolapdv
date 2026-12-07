@@ -1,12 +1,44 @@
-# Bússola Sistema PDV Open Source
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-bussola-pdv-claro.png">
+    <source media="(prefers-color-scheme: light)" srcset="src/bussola_pdv/recursos/logo-bussola-pdv-completo.png">
+    <img src="src/bussola_pdv/recursos/logo-bussola-pdv-completo.png" alt="Bússola Sistema PDV Open Source — Sua loja sempre no rumo certo" width="440">
+  </picture>
+</p>
 
-PDV desktop **offline**, em Python + PySide6 + SQLite, para varejo brasileiro.
+<h1 align="center">Bússola Sistema PDV Open Source</h1>
 
-> **Estado: pré-alfa funcional (v0.14.0).** O núcleo de domínio, a persistência, os casos de uso de
+<p align="center">
+  PDV desktop <strong>offline</strong>, em Python + PySide6 + SQLite, para varejo brasileiro e controle interno de bazares/ONGs.
+</p>
+
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-0.15.1-334476" alt="Versão 0.15.1"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-blue" alt="Licença GPL-2.0-or-later"></a>
+  <img src="https://img.shields.io/badge/python-3.12%2B-3776AB" alt="Python 3.12+">
+  <a href="https://github.com/davidcreator/bussolapdv/actions/workflows/ci.yml"><img src="https://github.com/davidcreator/bussolapdv/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/davidcreator/bussolapdv/actions/workflows/windows.yml"><img src="https://github.com/davidcreator/bussolapdv/actions/workflows/windows.yml/badge.svg" alt="Windows"></a>
+  <a href="#doacoes"><img src="https://img.shields.io/badge/Apoie%20via%20PIX-Doa%C3%A7%C3%B5es-32BCAD?style=flat&logo=pix&logoColor=white" alt="Apoie via PIX — Doações"></a>
+</p>
+
+<p align="center">
+  <a href="docs/INSTALACAO_WINDOWS.md">Instalação Windows</a> ·
+  <a href="docs/PACOTES.md">Linux e macOS</a> ·
+  <a href="manual/index.html">Manual do usuário</a> ·
+  <a href="#o-que-já-funciona">Recursos</a> ·
+  <a href="CONTRIBUINDO.md">Contribuir</a> ·
+  <strong><a href="#doacoes">Doações (PIX)</a></strong> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+---
+
+> **Estado: pré-alfa funcional (v0.15.1).** O núcleo de domínio, a persistência, os casos de uso de
 > venda/caixa/crediário/estoque/fechamento, a trilha de auditoria, a interface inicial e a área
 > administrativa com hierarquia de perfis e tema da loja existem e têm testes automatizados.
-> Há caminho de instalação no Windows — rodando do código **ou** por executável/instalador, ver
-> [docs/INSTALACAO_WINDOWS.md](docs/INSTALACAO_WINDOWS.md) — e agora também pacote para **Linux e
+> Há caminho completo de instalação no Windows — rodando do código **ou** por instalador `.exe`
+> (Inno Setup 6), `.msi` (WiX v5) e `.zip` portátil, ver
+> [docs/INSTALACAO_WINDOWS.md](docs/INSTALACAO_WINDOWS.md) — e pacote para **Linux e
 > macOS**, com um comando só: [docs/PACOTES.md](docs/PACOTES.md). Todo relatório sai em **Excel e PDF**
 > ([docs/EXPORTACAO.md](docs/EXPORTACAO.md)), inclusive das telas de clientes, crediário, estoque e
 > do turno de caixa. Também imprime em **impressora comum (A4)** e em **térmica de bobina 58/80 mm**,
@@ -29,6 +61,40 @@ PDV desktop **offline**, em Python + PySide6 + SQLite, para varejo brasileiro.
 > ([docs/ENCARGOS.md](docs/ENCARGOS.md)).
 > Leia [docs/PLANO_IMPLEMENTACAO.md](docs/PLANO_IMPLEMENTACAO.md) e [docs/DECISOES.md](docs/DECISOES.md)
 > antes de qualquer uso com dados reais.
+
+<a id="doacoes"></a>
+## Apoie o projeto — Doações e contribuições
+
+> [!TIP]
+> **O Bússola PDV é 100% gratuito e software livre (`GPL-2.0-or-later`).** Se o programa ajuda o seu
+> bazar, ONG ou comércio, você pode contribuir **com código, testes e relatos de defeito** ou apoiar
+> o desenvolvimento com uma **doação espontânea via PIX** de qualquer valor.
+
+<table>
+  <tr>
+    <td align="center" width="230">
+      <img src="docs/doacoes/qr-pix.svg" alt="QR Code do PIX para apoiar o Bússola PDV" width="190"><br>
+      <sub>Escaneie no app do seu banco</sub>
+    </td>
+    <td>
+      <strong>Doação via PIX (sem valor mínimo)</strong><br><br>
+      <table>
+        <tr><td><strong>Chave PIX</strong></td><td><code>contato@davidalmeida.xyz</code></td></tr>
+        <tr><td><strong>Tipo de chave</strong></td><td><code>Email</code></td></tr>
+        <tr><td><strong>Titular</strong></td><td><code>David Lima de Almeida</code></td></tr>
+        <tr><td><strong>Cidade</strong></td><td><code>São Paulo - SP</code></td></tr>
+      </table>
+      <br>
+      <sub>
+        <strong>Transparência:</strong> a doação é espontânea e <strong>sem contrapartida</strong> —
+        <strong>não</strong> compra funcionalidade sob medida, prioridade na fila, versão "pro" nem
+        suporte com prazo. Também é possível apoiar contribuindo com código, revisão, documentação ou
+        relatos de uso real.
+      </sub><br><br>
+      <a href="CONTRIBUINDO.md"><strong>Ler guia completo de contribuição e doações (CONTRIBUINDO.md) →</strong></a>
+    </td>
+  </tr>
+</table>
 
 A implementação em Python e o material de especificação/protótipo que a originou vivem **no mesmo
 diretório**, separados por papel: código em `src/` e `tests/`; documentação vigente em `docs/`;
@@ -439,10 +505,11 @@ src/bussola_pdv/
   infra/nuvem/     contrato de armazenamento (S3/Azure Blob) para backup futuro
   infra/exportacao/ escritores .xlsx (biblioteca padrão) e .pdf (Qt), mais formatação pt-BR
   ui/admin/        área administrativa: diagnóstico, marca, usuários, permissões, parâmetros, manutenção
+  recursos/        logos e ícones oficiais multi-resolução (#334476), empacotados no executável
   cli.py           linha de comando (init, demo, info, backup, fechamento, exportar, ui, api)
   caminhos.py      onde ficam os dados: padrão do sistema, pasta escolhida ou BUSSOLA_DADOS
   diagnostico.py   log de erro e caixa de diálogo para exceção não tratada (app sem console)
-tests/             938 testes: unidade, integração com SQLite real, falhas, UI offscreen,
+tests/             980+ testes: unidade, integração com SQLite real, falhas, UI offscreen,
                    exportação, impressão (documento, PDF, ESC/POS, CLI), empacotamento e manual
 ferramentas/       capturas das telas, verificação de responsividade, backup externo, QR Pix e o
                    gerador do manual (gerar_manual.py + o texto em manual_conteudo.py)
@@ -450,7 +517,7 @@ manual/index.html  manual do usuário em um arquivo só, gerado por `make manual
 empacotamento/     PyInstaller (.spec, ícones, metadados), Inno Setup (.iss), WiX v5 (.wxs),
                    build_windows.ps1, gerar_instalador.bat e gerar_pacote.py
 docs/              análise do repositório de origem, decisões (ADRs), interface, exportação,
-                   impressão, instalação no Windows, plano e capturas
+                   impressão, instalação no Windows, doações (qr-pix.svg), plano e capturas
 ```
 
 ## Limites explícitos
@@ -458,7 +525,8 @@ docs/              análise do repositório de origem, decisões (ADRs), interfa
 - **Não** é sistema fiscal e não emite NFC-e/SAT — e isso é **escopo fechado**, não pendência
   ([ADR-029](docs/DECISOES.md)): o uso é interno (bazar de ONG, no lugar da caderneta). A marca
   personalizada muda a interface e o rodapé do comprovante interno, nunca um documento fiscal.
-- **Não** suporta vários computadores vendendo ao mesmo tempo; arquivo SQLite em rede não é suportado.
+- **Não** suporta abrir o mesmo arquivo SQLite em pasta compartilhada de rede; para vários caixas
+  vendendo ao mesmo tempo, use o modo cliente-servidor HTTPS embutido ([docs/REDE.md](docs/REDE.md)).
 - A trilha de auditoria detecta adulteração, mas **não** impede um administrador do sistema de
   reescrever o banco inteiro.
 - Pagamentos eletrônicos são registro manual; nenhuma integração bancária está homologada.
@@ -466,16 +534,17 @@ docs/              análise do repositório de origem, decisões (ADRs), interfa
   não tem*): cancelar/estornar uma **entrada já lançada** (o caminho é um ajuste com motivo),
   **importar planilha** de produtos, **crédito a favor** do cliente e **estorno de PIX/cartão** na
   adquirente.
-- **Pontos de construção** — documentados e com contrato no código, **não implementados**:
-  homologação fiscal ([docs/FISCAL.md](docs/FISCAL.md)), vários caixas em rede
-  ([docs/REDE.md](docs/REDE.md)), nuvem AWS/Azure ([docs/NUVEM.md](docs/NUVEM.md)) e cobrança de
-  encargos de atraso ([docs/ENCARGOS.md](docs/ENCARGOS.md) — a calculadora existe e é testada, não é
-  aplicada em título nenhum). Cada um **falha alto** quando chamado, em vez de fingir que funciona
-  ([ADR-032](docs/DECISOES.md)).
-- Encargos de crediário, devolução parcial, importação da planilha e **geração do `.exe` neste
-  ambiente Linux** continuam pendentes (ver plano); o PDF de fechamento existe desde a v0.5.0.
-- **Impressão foi validada por teste automatizado e em modo PDF/arquivo, não em hardware**: este
-  ambiente não tem CUPS nem impressora. O roteiro de conferência em máquina real está em
+- **Recursos opcionais desligados de fábrica ou fora de escopo**: homologação fiscal está desligada
+  e fora de escopo ([docs/FISCAL.md](docs/FISCAL.md), [ADR-029](docs/DECISOES.md),
+  [ADR-032](docs/DECISOES.md)); backup em nuvem AWS S3/Azure Blob ([docs/NUVEM.md](docs/NUVEM.md)) e
+  encargos de atraso no crediário ([docs/ENCARGOS.md](docs/ENCARGOS.md)) só passam a atuar quando
+  explicitamente configurados.
+- **Empacotamento Windows não é compilado cruzadamente no Linux**: os instaladores `.exe` (Inno
+  Setup 6), `.msi` (WiX v5) e `.zip` portátil são gerados e validados no Windows — automaticamente
+  pelo workflow `.github/workflows/windows.yml` ou localmente via `empacotamento/build_windows.ps1`
+  e `empacotamento/gerar_instalador.bat` ([docs/INSTALACAO_WINDOWS.md](docs/INSTALACAO_WINDOWS.md)).
+- **Impressão foi validada por teste automatizado e em modo PDF/arquivo, não em hardware**: o CI não
+  tem CUPS nem impressora física. O roteiro de conferência em máquina real está em
   [docs/IMPRESSAO.md](docs/IMPRESSAO.md#4-o-que-foi-testado--e-o-que-não-foi).
 
 ## O que é (e não é) o diretório `prototipo/`
@@ -487,21 +556,21 @@ leia [prototipo/README.md](prototipo/README.md).
 
 ## Contribuir e apoiar
 
-Contribuição de código, relato de defeito e revisão de texto são bem-vindos — o guia completo está em
-[CONTRIBUINDO.md](CONTRIBUINDO.md), junto com as regras que o projeto não abre mão (dinheiro em
-centavos inteiros, tela não calcula, tudo auditado, nada de rede).
+Contribuição de código, relato de defeito, testes em máquina real e revisão de texto são muito
+bem-vindos — o guia completo está em [CONTRIBUINDO.md](CONTRIBUINDO.md), junto com as regras que o
+projeto não abre mão (dinheiro em centavos inteiros, tela não calcula, tudo auditado).
 
-Quem quiser ajudar **financeiramente** encontra ali as três formas — **PIX** (com gerador de QR Code
-incluído no repositório, `ferramentas/gerar_qr_pix.py`), **transferência bancária** e **PayPal** — e o
-que a doação **não** compra: funcionalidade sob medida, prioridade na fila ou suporte com prazo. Os
-campos de recebimento estão marcados como `«PREENCHER»` até serem preenchidos pelo responsável, com
-dados conferidos por uma transferência de teste de R$ 1,00. Enquanto houver marcador, não há QR válido
-para escanear.
+Para apoiar **financeiramente** via **PIX**, use o QR Code e a chave publicados na seção em destaque
+**[Apoie o projeto — Doações](#doacoes)** (no topo deste README) ou consulte
+[CONTRIBUINDO.md](CONTRIBUINDO.md#parte-2--apoiar-financeiramente). O gerador do QR Code PIX usado
+pelo projeto também é versionado aqui (`ferramentas/gerar_qr_pix.py`).
 
-[![Contribuir e apoiar](https://img.shields.io/badge/contribuir-e%20apoiar-informational)](CONTRIBUINDO.md)
+[![Apoie via PIX — Doações](https://img.shields.io/badge/Apoie%20via%20PIX-Doa%C3%A7%C3%B5es-32BCAD?logo=pix&logoColor=white)](#doacoes)
+[![Contribuir e apoiar](https://img.shields.io/badge/contribuir-CONTRIBUINDO.md-334476)](CONTRIBUINDO.md)
 
 ## Licença
 
 GPL-2.0-or-later — veja [LICENSE](LICENSE) e [NOTICE.md](NOTICE.md). As imagens de referência do
-repositório de origem **não** foram incorporadas. O nome é marca tipográfica provisória; não há
-logotipo aprovado.
+repositório de origem **não** foram incorporadas. Os logotipos e ícones oficiais do projeto vivem em
+`src/bussola_pdv/recursos/` ([ADR-028](docs/DECISOES.md),
+[docs/IDENTIDADE_PROJETO.md](docs/IDENTIDADE_PROJETO.md)).

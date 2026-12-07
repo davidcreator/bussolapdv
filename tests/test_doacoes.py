@@ -197,7 +197,24 @@ class TestLinhaDeComando:
         texto = destino.read_text(encoding="utf-8")
         assert texto.startswith("<?xml")
         assert "<svg" in texto
+        assert 'id="qr-bg"' in texto
+        assert 'fill="#FFFFFF"' in texto
         assert "<path" in texto  # os módulos do QR
+        assert texto.index('id="qr-bg"') < texto.index("<path")
+
+    def test_adicionar_fundo_branco_svg_preserva_path_e_e_idempotente(self):
+        bruto = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<svg viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg">'
+            '<path d="M4,4H5V5H4z" id="qr-path" fill="#000000" /></svg>'
+        )
+        com_fundo = pix.adicionar_fundo_branco_svg(bruto)
+        assert 'id="qr-bg"' in com_fundo
+        assert 'fill="#FFFFFF"' in com_fundo
+        assert 'width="40.5" height="40.5"' in com_fundo
+        assert com_fundo.index('id="qr-bg"') < com_fundo.index('id="qr-path"')
+        assert 'd="M4,4H5V5H4z"' in com_fundo
+        assert pix.adicionar_fundo_branco_svg(com_fundo) == com_fundo
 
     def test_formato_desconhecido_e_recusado(self, tmp_path):
         pytest.importorskip("qrcode")
@@ -247,6 +264,11 @@ class TestDocumento:
         eh_qr_real = "<path" in texto and "qr-path" in texto
         eh_espaco_reservado = "ESPAÇO RESERVADO" in texto and "não é um qr code" in texto.lower()
         assert eh_qr_real or eh_espaco_reservado
+        if eh_qr_real:
+            # Fundo branco explícito garante leitura em tema escuro e tema claro.
+            assert 'fill="#FFFFFF"' in texto or 'fill="#ffffff"' in texto
+            assert "<rect" in texto
+            assert texto.index("<rect") < texto.index("<path")
 
     def test_funding_leva_ao_documento(self):
         texto = FUNDING.read_text(encoding="utf-8")
