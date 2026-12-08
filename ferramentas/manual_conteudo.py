@@ -135,6 +135,10 @@ Clientes, Crediário, Estoque e Entradas.</td></tr>
 <tr><th scope="row">Criar ou alterar produto (preço, custo, mínimo)</th>
 <td><span class="pilula pilula-dica">pela tela</span> Produtos → <em>Novo produto</em> /
 <em>Alterar produto</em>. Quem não tem a permissão de cadastro não vê o botão.</td></tr>
+<tr><th scope="row">Importar planilha de produtos (.csv ou .xlsx)</th>
+<td><span class="pilula pilula-dica">pela tela</span> Produtos → <em>Importar planilha</em> (com
+modelo CSV, prévia de erros antes de gravar e opção de atualizar existentes) — ou pelo terminal com
+<code>bussola importar-produtos</code>.</td></tr>
 <tr><th scope="row">Criar cliente, com documento e limite</th>
 <td><span class="pilula pilula-dica">pela tela</span> Clientes → <em>Novo cliente</em> /
 <em>Alterar cliente</em>.</td></tr>
@@ -154,9 +158,11 @@ turno de caixa aberto, porque o dinheiro entra na gaveta do dia.</td></tr>
 <tr><th scope="row">Cancelar uma entrada já lançada</th>
 <td>Não existe estorno de nota de fornecedor.</td>
 <td>Lançar <em>Ajustar saldo</em> com o motivo (“erro na nota 123”) — fica na auditoria.</td></tr>
-<tr><th scope="row">Importar planilha de produtos</th>
-<td>É a pendência P10, fora desta fase.</td>
-<td>Cadastro pela tela, um produto por vez.</td></tr>
+<tr><th scope="row">Recuperar senha do Admin Master</th>
+<td>Por segurança, <strong>não</strong> existe botão nem acesso pela rede (ADR-036 / P11): exige acesso
+físico/local ao arquivo <code>pdv.db</code>.</td>
+<td>No terminal local: <code>bussola recuperar-master --banco pdv.db --motivo "..."</code>
+(faz cópia preventiva e grava na auditoria).</td></tr>
 <tr><th scope="row">Cobrar juros e multa de atraso</th>
 <td>Funciona, mas <strong>nasce desligado</strong>: só cobra depois de ligado em Parâmetros (P3, regra
 da loja).</td>

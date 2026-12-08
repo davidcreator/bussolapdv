@@ -314,12 +314,24 @@ def test_manual_separa_o_que_tem_botao_do_que_nao_tem(pagina: str) -> None:
     assert pagina.count('href="#nao-da-pela-tela"') >= 3
     inicio = pagina.index('id="nao-da-pela-tela"')
     trecho = pagina[inicio : inicio + 9000].lower()
-    # as quatro operações que ganharam tela na v0.12.0
-    for operacao in ("novo produto", "novo cliente", "nova entrada", "receber parcela"):
+    # as operações com botão na tela (v0.12.0 + importação de planilha na v0.16.0)
+    for operacao in (
+        "novo produto",
+        "importar planilha",
+        "novo cliente",
+        "nova entrada",
+        "receber parcela",
+    ):
         assert operacao in trecho, f"o manual não conta que existe botão para {operacao}"
-    assert trecho.count("pela tela") >= 7
+    assert trecho.count("pela tela") >= 8
     # e o que continua sem botão não pode ter sumido da lista
-    for pendencia in ("cancelar uma entrada", "importar planilha", "juros", "vários caixas", "nota fiscal"):
+    for pendencia in (
+        "cancelar uma entrada",
+        "recuperar senha do admin master",
+        "juros",
+        "vários caixas",
+        "nota fiscal",
+    ):
         assert pendencia in trecho, f"o manual escondeu a pendência: {pendencia}"
     # o módulo Entradas existe de verdade: o manual não pode dizer o contrário
     assert "módulo entradas ainda não existe" not in pagina.lower()

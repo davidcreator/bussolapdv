@@ -80,6 +80,11 @@ class TelaProdutos(QWidget):
             self.botao_editar.setObjectName("secundario")
             self.botao_editar.clicked.connect(self._alterar_produto)
             cartao.adicionar_ferramenta(self.botao_editar)
+            if not getattr(contexto, "remoto", False):
+                self.botao_importar = QPushButton("Importar planilha")
+                self.botao_importar.setObjectName("secundario")
+                self.botao_importar.clicked.connect(self._importar_planilha)
+                cartao.adicionar_ferramenta(self.botao_importar)
 
         linha = QHBoxLayout()
         self.campo_busca = QLineEdit()
@@ -178,6 +183,24 @@ class TelaProdutos(QWidget):
         dialogo = DialogoProduto(self.ctx, self.usuario, produto=produto, parent=self)
         if dialogo.exec() == dialogo.DialogCode.Accepted:
             self.atualizar()
+
+    def _importar_planilha(self) -> None:
+        from .importacao import DialogoImportarProdutos
+
+        dialogo = DialogoImportarProdutos(self.ctx, self.usuario, parent=self)
+        if dialogo.exec() == dialogo.DialogCode.Accepted and dialogo.resultado is not None:
+            self.atualizar()
+            res = dialogo.resultado
+            self.rotulo_resumo.setText(
+                f"Importação concluída: {res.criados} novo(s), {res.atualizados} atualizado(s), "
+                f"{res.ignorados} ignorado(s)"
+                + (f", {res.erros_pulados} erro(s) pulado(s)" if res.erros_pulados else "")
+                + (
+                    f" · {res.movimentos_estoque} saldo(s) inicial(is) lançado(s)"
+                    if res.movimentos_estoque
+                    else ""
+                )
+            )
 
 
 def _status(produto: Produto, saldo: int) -> StatusEstoque:

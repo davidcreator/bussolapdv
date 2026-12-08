@@ -3,18 +3,18 @@
 Correspondência entre a sequência de 10 etapas do `PROMPT_MESTRE_PYTHON.md` e o que existe neste
 repositório. **Nada é marcado como pronto sem teste executado.**
 
-| Etapa do prompt mestre | Estado | Evidência |
+| Etapa do prompt mestre | Estado (`v0.16.0` Beta) | Evidência |
 |---|---|---|
-| 1. Esqueleto, CI e banco com migrações | **Implementado e testado** | `pyproject.toml`, `.github/workflows/ci.yml`, `infra/sqlite/migracoes/`, `tests/test_persistencia_seguranca.py` |
-| 2. Autenticação, permissões, parâmetros, produtos e clientes | **Implementado e testado** | `dominio/seguranca.py`, `dominio/usuario.py` (5 perfis), `aplicacao/autenticacao.py`, `aplicacao/permissoes.py`, telas administrativas de usuários/permissões/parâmetros, cadastros de produto/cliente + telas de produtos |
-| 3. Estoque e entradas de fornecedor | **Parcial** | movimentos assinados, saldo, rateio de frete, entrada transacional e testes; **sem tela de entradas** e sem importação de XML de NF-e |
+| 1. Esqueleto, CI e banco com migrações | **Implementado e testado** | `pyproject.toml`, `.github/workflows/ci.yml`, `infra/sqlite/migracoes/0001..0006`, `tests/test_persistencia_seguranca.py` |
+| 2. Autenticação, permissões, parâmetros, produtos e clientes | **Implementado e testado** | `dominio/seguranca.py`, `dominio/usuario.py` (5 perfis), `aplicacao/autenticacao.py`, `aplicacao/permissoes.py`, `aplicacao/recuperacao.py` (`bussola recuperar-master`, P11), telas administrativas e cadastros |
+| 3. Estoque e entradas de fornecedor | **Implementado e testado** | movimentos assinados, saldo, rateio de frete, entrada transacional e **tela de Entradas**; sem importação de XML de NF-e (ADR-029) |
 | 4. Caixa por turno e frente PDV | **Implementado e testado** | `aplicacao/caixa.py`, `aplicacao/pdv.py`, telas de caixa e PDV, testes de atomicidade e idempotência |
-| 5. Pagamentos divididos, cartão/PIX e recebíveis | **Parcial** | split de 3 formas, troco, status pendente/confirmado e relatório de pendências; **sem integração TEF/adquirente** e sem recebíveis detalhados |
-| 6. Crediário, parcelas, pagamentos parciais, limites | **Implementado e testado** | `dominio/crediario.py`, `aplicacao/crediario.py`, aging, limite e atraso; **sem tela própria** (aparece em fechamento) |
-| 7. Cancelamentos, devoluções e auditoria append-only | **Parcial** | cancelamento com estorno e trilha com hash; **devolução parcial de itens não implementada** |
-| 8. Fechamento, dashboard e PDF | **Parcial** | fechamento do dia com snapshot versionado + dashboard em texto/dados; **sem PDF e sem gráficos** |
-| 9. Backup/restore, migração de dados e empacotamento | **Parcial** | backup consistente com verificação, restauração testada e expostos na tela de manutenção; **sem empacotamento** e sem importação de planilha |
-| 10. QA, revisão de segurança/licenças/fiscal e homologação | **Não iniciado** | depende das decisões pendentes (`docs/DECISOES.md`) |
+| 5. Pagamentos divididos, cartão/PIX e recebíveis | **Implementado (offline)** | split de formas, troco, status pendente/confirmado e relatório de pendências; sem integração TEF/adquirente (fora do escopo offline) |
+| 6. Crediário, parcelas, pagamentos parciais, limites | **Implementado e testado** | `dominio/crediario.py`, `aplicacao/crediario.py`, **tela própria de Crediário** com baixa de parcela, aging e encargos opcionais (ADR-033) |
+| 7. Cancelamentos, devoluções e auditoria append-only | **Implementado e testado** | cancelamento com estorno, **devolução parcial/total com prazos** (`v0.13.0`) e trilha com cadeia SHA-256 |
+| 8. Fechamento, dashboard, exportação e impressão | **Implementado e testado** | fechamento do dia com snapshot, dashboard com KPIs, **exportação `.xlsx` e `.pdf`** e **impressão 58/80 mm + A4** (falta validar em impressora física) |
+| 9. Backup/restore, importação e empacotamento | **Implementado e testado** | backup verificado (local + S3/Azure opcionais), **importação CSV/XLSX com prévia (P10)** e **instaladores nativos** Windows (`.exe`/`.msi`/`.zip`), Linux (`.tar.gz`) e macOS (`.dmg`/`.zip`) |
+| 10. QA em campo, governança e homologação `v1.0.0` | **Em andamento (Beta)** | `NOTICE.md`, `SECURITY.md` e governança concluídos; faltam testes em impressora física, DPI Windows real (`P12`) e piloto de loja (`docs/ROADMAP.md`) |
 
 ## Módulos da especificação
 

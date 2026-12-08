@@ -328,7 +328,7 @@ jobs:
           $versao = (python -c "import bussola_pdv; print(bussola_pdv.__version__)").Trim()
           $hashes = (Get-Content "dist\instalador\SHA256SUMS.txt" -Raw).Trim()
           $ehPreAlfa = $versao.StartsWith("0.")
-          $titulo = if ($ehPreAlfa) { "Bússola Sistema PDV $tag — Pré-alfa" } else { "Bússola Sistema PDV $tag" }
+          $titulo = if ($ehPreAlfa) { "Bússola Sistema PDV $tag — Beta" } else { "Bússola Sistema PDV $tag" }
 
           $arquivoNotas = "docs\releases\$tag.md"
           if (Test-Path $arquivoNotas) {
@@ -346,7 +346,7 @@ jobs:
             $notas = @'
           ## Instaladores Windows (x64) — Bússola Sistema PDV __VERSAO__
 
-          > **Pré-alfa (sem emissão fiscal):** confira os limites em `docs/INSTALACAO_WINDOWS.md`.
+          > **Beta (controle interno, sem emissão fiscal):** confira os limites em `docs/INSTALACAO_WINDOWS.md`.
           > Os binários **não** possuem assinatura digital; o Windows SmartScreen exibirá aviso na primeira execução (*Mais informações → Executar assim mesmo*).
 
           - **`BussolaPDV-__VERSAO__-setup.exe`** — instalador recomendado (Inno Setup 6, assistente em pt-BR, escolha de pasta e atalhos, não exige administrador).
@@ -371,10 +371,15 @@ jobs:
             "dist\instalador\SHA256SUMS.txt"
           )
           $flagsPre = if ($ehPreAlfa) { @("--prerelease") } else { @() }
-          gh release view $tag >$null 2>&1
+          $estadoJson = gh release view $tag --json isDraft 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag @arquivos --clobber
-            gh release edit $tag --title $titulo --notes-file $notasTmp @flagsPre
+            $estado = $estadoJson | ConvertFrom-Json
+            if (-not $estado.isDraft) {
+              Write-Host "::warning::A release $tag já está publicada. Pulando upload automático para não sobrescrever SHA256SUMS.txt unificado; use o workflow 'Publicar Release' (release.yml) se precisar atualizar os assets."
+            } else {
+              gh release upload $tag @arquivos --clobber
+              gh release edit $tag --title $titulo --notes-file $notasTmp @flagsPre
+            }
           } else {
             gh release create $tag @arquivos --draft --title $titulo --notes-file $notasTmp @flagsPre
           }

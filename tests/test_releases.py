@@ -78,6 +78,7 @@ def test_workflow_windows_usa_notas_versionadas() -> None:
     assert MARCADOR_FIM in texto
     assert "--notes-file" in texto
     assert "--draft" in texto
+    assert "isDraft" in texto
 
 
 def test_links_diretos_de_download_batem_com_a_versao() -> None:

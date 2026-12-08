@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag da release (ex.: v0.15.1)"
+        description: "Tag da release (ex.: v0.16.0)"
         required: true
-        default: "v0.15.1"
+        default: "v0.16.0"
         type: string
       run_windows:
         description: "ID do run de Windows (vazio = mais recente com sucesso na main; 'pular' = ignorar)"
@@ -92,7 +92,7 @@ jobs:
 
           versao = tag.lstrip("v")
           eh_pre_alfa = versao.startswith("0.")
-          titulo = f"Bússola Sistema PDV {tag} — Pré-alfa" if eh_pre_alfa else f"Bússola Sistema PDV {tag}"
+          titulo = f"Bússola Sistema PDV {tag} — Beta" if eh_pre_alfa else f"Bússola Sistema PDV {tag}"
 
           def gh_json(endpoint: str) -> dict:
               out = subprocess.check_output(["gh", "api", endpoint], text=True)

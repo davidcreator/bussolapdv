@@ -204,7 +204,7 @@ class JanelaPrincipal(QMainWindow, CascaResponsiva):
 
         self.rodape = Rodape(
             f"{self.marca.nome_fantasia} · dados locais, sem emissão fiscal",
-            f"Bússola PDV v{__version__} · pré-alfa",
+            f"Bússola PDV v{__version__} · beta",
         )
         self.barra_lateral.rodape.setText("toda alteração é auditada")
 

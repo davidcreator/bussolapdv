@@ -31,7 +31,13 @@ from .aplicacao.autenticacao import ServicoAutenticacao
 from .aplicacao.backup import ServicoBackup, inspecionar
 from .aplicacao.contexto import Contexto
 from .aplicacao.exportacao import ServicoExportacao
+from .aplicacao.importacao import (
+    AcaoLinhaImportacao,
+    ServicoImportacaoProdutos,
+    escrever_modelo_csv,
+)
 from .aplicacao.impressao import ServicoImpressao
+from .aplicacao.recuperacao import listar_masters, recuperar_admin_master
 from .aplicacao.relatorios import ServicoRelatorios
 from .caminhos import (
     banco_em,
@@ -668,6 +674,122 @@ def cmd_relogio(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_recuperar_master(args: argparse.Namespace) -> int:
+    """Recupera localmente a senha de uma conta Admin Master com auditoria (P11)."""
+    _exigir_banco(args.banco)
+    with _contexto(args) as ctx:
+        if args.listar:
+            masters = listar_masters(ctx)
+            if not masters:
+                print("Nenhuma conta Admin Master encontrada nesta base.")
+                return 0
+            for item in masters:
+                estado = "ativo" if item.ativo else "INATIVO"
+                bloq = f", bloqueado ({item.tentativas_falhas} falhas)" if item.bloqueado else ""
+                print(f"- {item.login} ({item.nome}) · {estado}{bloq}")
+            return 0
+
+        login = (args.login or "").strip()
+        if not login:
+            masters = listar_masters(ctx)
+            if len(masters) == 1:
+                login = masters[0].login
+            else:
+                raise ErroValidacao(
+                    "Informe --login <usuario> (use --listar para ver os Admin Masters da base)."
+                )
+
+        motivo = (args.motivo or "").strip()
+        if not motivo:
+            raise ErroValidacao(
+                "Informe --motivo \"...\" explicando a recuperação (fica registrado na auditoria)."
+            )
+
+        nova_senha = args.senha or os.environ.get("BUSSOLA_NOVA_SENHA_MASTER")
+        if not nova_senha:
+            if not sys.stdin.isatty():
+                raise ErroValidacao(
+                    "Informe a nova senha via BUSSOLA_NOVA_SENHA_MASTER ou --senha."
+                )
+            primeira = getpass.getpass(f"Nova senha para {login}: ")
+            segunda = getpass.getpass("Repita a nova senha: ")
+            if primeira != segunda:
+                raise ErroValidacao("As senhas digitadas não conferem.")
+            nova_senha = primeira
+
+        pasta_backup = (
+            None
+            if args.sem_backup
+            else (Path(args.backup_destino) if args.backup_destino else Path(args.banco).parent / "copias")
+        )
+        resultado = recuperar_admin_master(
+            ctx,
+            login=login,
+            nova_senha=nova_senha,
+            motivo=motivo,
+            pasta_backup=pasta_backup,
+        )
+        print(f"Admin Master recuperado: {resultado.login} ({resultado.nome})")
+        if not resultado.estava_ativo:
+            print("  Conta reativada (estava inativa).")
+        if resultado.estava_bloqueado:
+            print("  Bloqueio temporário e contador de falhas limpos.")
+        if resultado.copia_seguranca is not None:
+            print(f"  Cópia preventiva: {resultado.copia_seguranca}")
+        print(f"  Motivo auditado: {resultado.motivo}")
+        return 0
+
+
+def cmd_importar_produtos(args: argparse.Namespace) -> int:
+    """Pré-visualiza ou importa catálogo de produtos `.csv`/`.xlsx` (P10)."""
+    if args.modelo:
+        salvo = escrever_modelo_csv(Path(args.modelo))
+        print(f"Planilha modelo gerada: {salvo}")
+        return 0
+
+    if not args.arquivo:
+        raise ErroValidacao("Informe --arquivo <planilha.csv|xlsx> ou --modelo <destino.csv>.")
+    if not args.login:
+        raise ErroValidacao("Informe --login <usuario> para assinar a operação na auditoria.")
+    _exigir_banco(args.banco)
+
+    caminho = Path(args.arquivo)
+    with _contexto(args) as ctx:
+        operador = ctx.usuarios.por_login(args.login)
+        servico = ServicoImportacaoProdutos(ctx)
+        previa = servico.simular(
+            operador=operador,
+            caminho=caminho,
+            atualizar_existentes=bool(args.atualizar),
+        )
+        print(f"Arquivo: {previa.arquivo}")
+        print(f"Resumo: {previa.formatar_resumo()}")
+        if previa.colunas_ignoradas:
+            print(f"Colunas ignoradas: {', '.join(previa.colunas_ignoradas)}")
+        for item in previa.linhas:
+            if item.acao is AcaoLinhaImportacao.ERRO:
+                print(
+                    f"  [ERRO] linha {item.numero_linha} ({item.codigo or 'sem código'}): "
+                    f"{item.mensagem}"
+                )
+        if not args.aplicar:
+            print("Prévia concluída (nada foi gravado). Use --aplicar para importar.")
+            return 1 if previa.tem_erros else 0
+
+        res = servico.aplicar(
+            operador=operador,
+            caminho=caminho,
+            atualizar_existentes=bool(args.atualizar),
+            ignorar_erros=bool(args.ignorar_erros),
+        )
+        print(
+            f"Importação aplicada: {res.criados} novo(s), {res.atualizados} atualizado(s), "
+            f"{res.ignorados} ignorado(s), {res.erros_pulados} erro(s) pulado(s), "
+            f"{res.movimentos_estoque} saldo(s) inicial(is)."
+        )
+        return 0
+
+
 def ctx_stamp() -> str:
     return datetime.now(tz=UTC).astimezone().strftime("%Y%m%d-%H%M%S")
 
@@ -676,7 +798,7 @@ def ctx_stamp() -> str:
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bussola",
-        description=f"{__app_name__} — PDV desktop offline (pré-alfa, não homologado).",
+        description=f"{__app_name__} — PDV desktop offline (beta, controle interno sem emissão fiscal).",
     )
     parser.add_argument("--version", action="version", version=f"{__app_name__} {__version__}")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -886,6 +1008,59 @@ def construir_parser() -> argparse.ArgumentParser:
         help="base a consultar; sem ele só testa o fuso da máquina",
     )
     p_sim.set_defaults(func=lambda args: cmd_simular_dia(args) if args.banco else cmd_relogio(args))
+
+    p_rec = sub.add_parser(
+        "recuperar-master",
+        help="redefine localmente a senha do Admin Master com auditoria (nunca via rede)",
+    )
+    p_rec.add_argument("--banco", default="dados/bussola.db")
+    p_rec.add_argument("--listar", action="store_true", help="lista os Admin Masters da base")
+    p_rec.add_argument(
+        "--login", default=None, help="login do Admin Master (opcional se houver apenas um)"
+    )
+    p_rec.add_argument(
+        "--senha",
+        default=None,
+        help="nova senha (prefira digitar interativamente ou usar BUSSOLA_NOVA_SENHA_MASTER)",
+    )
+    p_rec.add_argument(
+        "--motivo", default=None, help="justificativa gravada na trilha de auditoria"
+    )
+    p_rec.add_argument(
+        "--sem-backup", action="store_true", help="não cria cópia preventiva antes de alterar"
+    )
+    p_rec.add_argument(
+        "--backup-destino", default=None, help="pasta da cópia preventiva (padrão: <dados>/copias)"
+    )
+    p_rec.set_defaults(func=cmd_recuperar_master)
+
+    p_imp = sub.add_parser(
+        "importar-produtos",
+        help="pré-visualiza ou importa catálogo de produtos (.csv ou .xlsx)",
+    )
+    p_imp.add_argument("--banco", default="dados/bussola.db")
+    p_imp.add_argument("--arquivo", default=None, help="planilha .csv ou .xlsx a importar")
+    p_imp.add_argument(
+        "--modelo", default=None, metavar="SAIDA.CSV", help="gera uma planilha modelo CSV e sai"
+    )
+    p_imp.add_argument("--login", default=None, help="usuário com permissão CADASTRO_PRODUTO")
+    p_imp.add_argument(
+        "--aplicar",
+        action="store_true",
+        help="grava as alterações no banco (sem esta flag faz apenas prévia/simulação)",
+    )
+    p_imp.add_argument(
+        "--atualizar",
+        action="store_true",
+        help="atualiza produtos já cadastrados com o mesmo código",
+    )
+    p_imp.add_argument(
+        "--ignorar-erros",
+        action="store_true",
+        dest="ignorar_erros",
+        help="importa as linhas válidas pulando as linhas com erro",
+    )
+    p_imp.set_defaults(func=cmd_importar_produtos)
     return parser
 
 
