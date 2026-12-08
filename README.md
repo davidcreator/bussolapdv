@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-1.0.0-2e7d32" alt="Versão 1.0.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-1.0.1-2e7d32" alt="Versão 1.0.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-blue" alt="Licença GPL-2.0-or-later"></a>
   <img src="https://img.shields.io/badge/python-3.12%2B-3776AB" alt="Python 3.12+">
   <a href="https://github.com/davidcreator/bussolapdv/actions/workflows/ci.yml"><img src="https://github.com/davidcreator/bussolapdv/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -34,7 +34,7 @@
 
 ---
 
-> **Estado: Estável (v1.0.0).** Indicado para controle interno offline (1 caixa, sem emissão fiscal — ADR-029). O núcleo de domínio, a persistência, os casos de uso de
+> **Estado: Estável (v1.0.1).** Indicado para controle interno offline (1 caixa, sem emissão fiscal — ADR-029). O núcleo de domínio, a persistência, os casos de uso de
 > venda/caixa/crediário/estoque/fechamento, a trilha de auditoria, a interface inicial e a área
 > administrativa com hierarquia de perfis e tema da loja existem e têm testes automatizados.
 > Há caminho completo de instalação no Windows — rodando do código **ou** por instalador `.exe`
@@ -386,27 +386,27 @@ Há dois caminhos. O guia completo, com passo a passo para leigo, solução de
 problemas e checklist de validação, está em
 **[docs/INSTALACAO_WINDOWS.md](docs/INSTALACAO_WINDOWS.md)**.
 
-### Downloads prontos — `v1.0.0` (Windows, Linux e macOS)
+### Downloads prontos — `v1.0.1` (Windows, Linux e macOS)
 
-Todos os pacotes ficam publicados em **[GitHub Releases (`v1.0.0`)](https://github.com/davidcreator/bussolapdv/releases/tag/v1.0.0)** (ou veja [todas as releases](https://github.com/davidcreator/bussolapdv/releases)):
+Todos os pacotes ficam publicados em **[GitHub Releases (`v1.0.1`)](https://github.com/davidcreator/bussolapdv/releases/tag/v1.0.1)** (ou veja [todas as releases](https://github.com/davidcreator/bussolapdv/releases)):
 
 | Sistema | Pacote | Observação |
 |---|---|---|
-| **Windows (x64)** | [`BussolaPDV-1.0.0-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-setup.exe) | **Recomendado** — Inno Setup 6, assistente pt-BR, por usuário |
-| **Windows (x64)** | [`BussolaPDV-1.0.0-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-setup.msi) | WiX Toolset v5 — suporta `msiexec /i ... /qn` |
-| **Windows (x64)** | [`BussolaPDV-1.0.0-win64.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-win64.zip) | Portátil — extraia e abra `BussolaPDV.exe` |
-| **Linux (x86_64)** | [`BussolaPDV-1.0.0-linux-x86_64.tar.gz`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-linux-x86_64.tar.gz) | Extraia e execute `./Instalar.sh` (sem `sudo`) |
-| **macOS** | [`BussolaPDV-1.0.0-macos.dmg`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-macos.dmg) · [`.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-macos.zip) | Arraste `BussolaPDV.app` para *Aplicativos* |
-| **Integridade** | [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/SHA256SUMS.txt) | Hashes SHA-256 para conferir antes de executar |
+| **Windows (x64)** | [`BussolaPDV-1.0.1-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-setup.exe) | **Recomendado** — Inno Setup 6, assistente pt-BR, por usuário |
+| **Windows (x64)** | [`BussolaPDV-1.0.1-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-setup.msi) | WiX Toolset v5 — suporta `msiexec /i ... /qn` |
+| **Windows (x64)** | [`BussolaPDV-1.0.1-win64.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-win64.zip) | Portátil — extraia e abra `BussolaPDV.exe` |
+| **Linux (x86_64)** | [`BussolaPDV-1.0.1-linux-x86_64.tar.gz`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-linux-x86_64.tar.gz) | Extraia e execute `./Instalar.sh` (sem `sudo`) |
+| **macOS** | [`BussolaPDV-1.0.1-macos.dmg`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-macos.dmg) · [`.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-macos.zip) | Arraste `BussolaPDV.app` para *Aplicativos* |
+| **Integridade** | [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/SHA256SUMS.txt) | Hashes SHA-256 para conferir antes de executar |
 
 ### Windows — instalador (mais simples)
 
-Baixe [`BussolaPDV-1.0.0-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-setup.exe) (Inno Setup), [`BussolaPDV-1.0.0-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-setup.msi)
-(Windows Installer) ou o [`.zip` portátil](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-win64.zip) nas
+Baixe [`BussolaPDV-1.0.1-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-setup.exe) (Inno Setup), [`BussolaPDV-1.0.1-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-setup.msi)
+(Windows Installer) ou o [`.zip` portátil](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-win64.zip) nas
 [Releases](https://github.com/davidcreator/bussolapdv/releases), execute e siga o assistente.
 Na primeira abertura o próprio programa pede o nome da loja e cria o Admin Master.
 O binário **não é assinado digitalmente**: o SmartScreen avisa na primeira execução — o guia
-explica por quê e como conferir o [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/SHA256SUMS.txt).
+explica por quê e como conferir o [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/SHA256SUMS.txt).
 
 Os artefatos saem do workflow [`.github/workflows/windows.yml`](.github/workflows/windows.yml)
 (runner `windows-latest`, inclusive criando rascunho de Release ao enviar uma tag `v*`) ou do seu

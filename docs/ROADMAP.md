@@ -1,7 +1,7 @@
 # Roadmap
 
 > **Projeto:** Bússola Sistema PDV Open Source
-> **Estado atual:** **`v1.0.0` (Estável / `Latest`)** — controle interno offline, 1 caixa, sem emissão fiscal ([ADR-029](DECISOES.md)).
+> **Estado atual:** **`v1.0.1` (Estável / `Latest`)** — controle interno offline, 1 caixa, sem emissão fiscal ([ADR-029](DECISOES.md)).
 
 ## Ciclo `v1.0.0` concluído (v0.1.0 → v0.16.0 Beta → v1.0.0 Estável)
 
@@ -15,6 +15,10 @@
 8. [x] Backup verificado (local + S3/Azure opcionais), importação de produtos CSV/XLSX com prévia (`P10`), pacotes nativos Windows (`.exe`/`.msi`/`.zip`), Linux (`.tar.gz`) e macOS (`.dmg`/`.zip`) com `SHA256SUMS.txt` unificado.
 9. [x] Validação em campo da Beta `v0.16.0` (impressão 58/80 mm e A4, Windows DPI 100/125/150%, leitor USB, importação CSV/XLSX, backup/restauração) e formalização dos padrões operacionais (`P3`–`P6`, `P12`, `P15`).
 10. [x] Promoção para **`v1.0.0` (Estável / `Latest`)** com esquema SQLite congelado para upgrades compatíveis.
+
+## Ciclo `v1.0.1` concluído (manutenção — `2026-12-08`)
+
+1. [x] Correção do instalador Windows `.msi`: `Scope="perUser"` → `"perMachine"` (`P17`), eliminando os diálogos “Erro: 5” (`D:\Config.Msi\*.rbf`, `ACCESS_DENIED` no rollback) na desinstalação — Program Files x64 com UAC, `HKLM`, atalhos para todos os usuários. Instalação por usuário sem UAC mantida no `.exe` (Inno Setup). Ver `docs/releases/v1.0.1.md`.
 
 ## Evoluções opcionais futuras (linha `v1.x`)
 

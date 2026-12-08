@@ -2,7 +2,7 @@
 
 > **Projeto:** Bússola Sistema PDV Open Source
 > **Repositório:** <https://github.com/davidcreator/bussolapdv>
-> **Estado atual:** **publicado — `v1.0.0` (Estável)** (histórico: pré-alfa `v0.15.1` em 2026-12-07, Beta `v0.16.0` em 2026-12-08).
+> **Estado atual:** **publicado — `v1.0.1` (Estável)** (histórico: pré-alfa `v0.15.1` em 2026-12-07, Beta `v0.16.0` e Estável `v1.0.0` em 2026-12-08; `v1.0.1` corrige o desinstalador `.msi` — `P17`).
 
 ## Itens concluídos
 - [x] Nome oficial definido: **Bússola Sistema PDV Open Source** (`davidcreator/bussolapdv`).
@@ -19,4 +19,4 @@
 - [ ] Confirmar na interface do GitHub que **Private vulnerability reporting** está ativado em *Settings → Code security*.
 - [ ] Configurar regra de proteção da branch `main` exigindo CI verde (`ci.yml`) antes de *merge*.
 - [ ] Revisar *templates* de *issue* e *Pull Request* conforme chegarem relatos da fase Beta.
-- [ ] Avaliar certificado de assinatura digital (Authenticode / Apple Developer) antes da `v1.0.0`.
+- [ ] Avaliar certificado de assinatura digital (Authenticode / Apple Developer) — pendente também na `v1.0.1`.

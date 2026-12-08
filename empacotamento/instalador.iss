@@ -6,7 +6,7 @@
 ; (.msi), veja `empacotamento\instalador.wxs` (WiX Toolset v5).
 ;
 ; Compilar:
-;   ISCC.exe /DAppVersion=1.0.0 empacotamento\instalador.iss
+;   ISCC.exe /DAppVersion=1.0.1 empacotamento\instalador.iss
 ;
 ; IMPORTANTE: mantenha este arquivo salvo em UTF-8 com BOM para que o Inno
 ; Setup 6 exiba corretamente todos os acentos em português do Brasil.
@@ -24,7 +24,7 @@
 ;  * Sem tarefa agendada, sem serviço, sem acesso à rede: o app é offline.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 #define AppName "Bússola Sistema PDV"
 #define AppShortName "BussolaPDV"

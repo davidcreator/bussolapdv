@@ -826,6 +826,7 @@ justamente o tipo de anúncio que o projeto evita.
 | ~~P15~~ | ~~Crédito a favor do cliente~~ | **Padrão oficial v1.0.0**: devolução abate apenas parcela em aberto, sem geração automática de vale-crédito (`docs/DEVOLUCOES.md`) | eventual expansão em `1.x` |
 | ~~P16~~ | ~~TLS do servidor em rede~~ | **Resolvido pela fixação da digital (ADR-036, item 5)**: o terminal guarda o SHA-256 no primeiro uso e recusa outro certificado | nada; instalar o `.crt` como confiável no Windows deixou de ser necessário |
 | ~~P12~~ | ~~Escala do Windows medida de verdade~~ | **Validado para v1.0.0 (2026-12-08)**: conferência em campo confirmada pelo responsável (100/125/150%), somada ao teste automatizado `make responsivo` | nada para a linha `1.0.0` |
+| ~~P17~~ | ~~Escopo de instalação do `.msi`~~ | **Resolvido na v1.0.1 (2026-12-08)**: o `.msi` (WiX v5) passou de `Scope="perUser"` para `Scope="perMachine"` (Program Files x64, UAC, `HKLM`, atalhos para todos os usuários) — elimina os diálogos “Erro: 5” (`SetFileSecurity` — `ACCESS_DENIED` nos arquivos de rollback `.rbf` em unidades não-sistema, ex.: `D:\Config.Msi`) durante a desinstalação; o modo por usuário sem UAC segue no `.exe` (Inno Setup) | desinstalar o `.msi` da v1.0.0 antes (Windows Installer não migra entre escopos) — ver `docs/INSTALACAO_WINDOWS.md` e `docs/releases/v1.0.1.md` |
 
 ---
 
