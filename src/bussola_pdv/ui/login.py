@@ -212,7 +212,7 @@ class DialogoLogin(QDialog):
         corpo.addWidget(self.botao_rede)
 
         rodape = Rodape(
-            "Bússola Sistema PDV Open Source · offline", f"v{__version__} · beta"
+            "Bússola Sistema PDV Open Source · offline", f"v{__version__}"
         )
         self.rodape = rodape
 

@@ -102,7 +102,7 @@ class ServicoAdministracao:
                 nome="Versão do Bússola",
                 valor=__version__,
                 status=StatusDiagnostico.INFO,
-                detalhe="Pré-alfa: não homologado para operação real.",
+                detalhe="Versão estável — controle interno offline (sem emissão fiscal, ADR-029).",
             )
         ]
         versao = sys.version_info

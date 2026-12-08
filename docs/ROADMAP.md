@@ -1,9 +1,9 @@
 # Roadmap
 
 > **Projeto:** Bússola Sistema PDV Open Source
-> **Estado atual:** **`v0.16.0` (Beta)** — controle interno offline, 1 caixa, sem emissão fiscal ([ADR-029](DECISOES.md)).
+> **Estado atual:** **`v1.0.0` (Estável / `Latest`)** — controle interno offline, 1 caixa, sem emissão fiscal ([ADR-029](DECISOES.md)).
 
-## Etapas concluídas (v0.1.0 → v0.16.0 Beta)
+## Ciclo `v1.0.0` concluído (v0.1.0 → v0.16.0 Beta → v1.0.0 Estável)
 
 1. [x] Escopo e arquitetura definidos ([`docs/DECISOES.md`](DECISOES.md), ADRs 001–036; ADR-029 sem emissão fiscal).
 2. [x] Código modular (`dominio/`, `aplicacao/`, `infra/`, `ui/`), 6 migrações SQLite (`0001`–`0006`) e CI (Python 3.12/3.13, `ruff`, `mypy`, `pytest`).
@@ -12,19 +12,17 @@
 5. [x] Frente PDV atômica com pagamentos divididos (dinheiro/troco, PIX, cartão, crediário), idempotência e testes de falha.
 6. [x] Crediário com parcelas, baixas parciais, limites, encargos opcionais (ADR-033), cancelamentos e devoluções (v0.13.0).
 7. [x] Trilha de auditoria *append-only* com cadeia SHA-256, fechamento do dia, exportação XLSX/PDF, impressão (58/80 mm e A4) e manual HTML embutido.
-8. [x] Backup verificado (local + S3/Azure opcionais), **importação de produtos CSV/XLSX com prévia (P10)**, pacotes nativos Windows (`.exe`/`.msi`/`.zip`), Linux (`.tar.gz`) e macOS (`.dmg`/`.zip`) com `SHA256SUMS.txt` unificado (`v0.15.1`+).
+8. [x] Backup verificado (local + S3/Azure opcionais), importação de produtos CSV/XLSX com prévia (`P10`), pacotes nativos Windows (`.exe`/`.msi`/`.zip`), Linux (`.tar.gz`) e macOS (`.dmg`/`.zip`) com `SHA256SUMS.txt` unificado.
+9. [x] Validação em campo da Beta `v0.16.0` (impressão 58/80 mm e A4, Windows DPI 100/125/150%, leitor USB, importação CSV/XLSX, backup/restauração) e formalização dos padrões operacionais (`P3`–`P6`, `P12`, `P15`).
+10. [x] Promoção para **`v1.0.0` (Estável / `Latest`)** com esquema SQLite congelado para upgrades compatíveis.
 
-## Próximas metas (Beta → `v1.0.0-rc.1` → `v1.0.0`)
+## Evoluções opcionais futuras (linha `v1.x`)
 
-9. [ ] **Validação em campo (pré-RC / `v1.0.0-rc.1`):**
-   - Teste real em impressora térmica USB/rede (58/80 mm) e folha A4 ([`docs/IMPRESSAO.md`](IMPRESSAO.md)).
-   - Teste visual em máquina Windows física com escalas DPI 100%, 125% e 150% (`P12`).
-   - Piloto de 2 a 4 semanas em loja/bazar real (controle interno, backup diário e restauração testada).
-   - Fechar decisões operacionais locais (`P3` encargos, `P4` limites de desconto, `P5` estoque negativo, `P6` retenção LGPD, `P9` criptografia de backup, `P15` crédito de devolução).
-10. [ ] **Publicação estável `v1.0.0`:**
-    - Congelar formato de migrações SQLite (upgrade automático preservando dados desde a Beta).
-    - Opcional: assinatura digital (Authenticode / Apple Developer) para eliminar avisos de SmartScreen/Gatekeeper.
-    - Promover *Release* de *pré-release* para **Latest**.
+- [ ] **Backup criptografado por senha (`P9`)** para proteger cópias em pendrive/nuvem.
+- [ ] **Assinatura digital de instaladores** (Authenticode no Windows / Apple Developer no macOS) para eliminar avisos de SmartScreen/Gatekeeper.
+- [ ] **Vale-crédito em devoluções (`P15`)** como opção configurável além do abatimento em parcelas.
+- [ ] **Melhorias de multi-caixa** (tokens individuais por terminal e relatório por caixa).
+- [ ] **Atualização de Actions no CI** para *runtime* Node.js 24 (`actions/checkout`, `actions/setup-python`).
 
 > **Fora de escopo desta linha:** emissão fiscal (NFC-e/NF-e/SAT — ADR-029 / `P13`) e
 > integração TEF/adquirente de cartão.

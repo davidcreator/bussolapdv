@@ -6,9 +6,9 @@
 
 | Versão | Fase | Suporte a correções de segurança |
 |---|---|---|
-| `0.16.x` | **Beta** | ✅ Ativo (branch `main`) |
-| `0.15.x` | Pré-alfa (encerrada) | ⚠️ Atualize para `0.16.x` |
-| `< 0.15.0` | Histórica | ❌ Sem suporte |
+| `1.0.x` | **Estável** | ✅ Ativo (branch `main`) |
+| `0.16.x` | Beta (encerrada) | ⚠️ Atualize para `1.0.x` |
+| `< 0.16.0` | Histórica | ❌ Sem suporte |
 
 ## Como relatar uma vulnerabilidade
 
