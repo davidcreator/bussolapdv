@@ -4,7 +4,7 @@ Guia para colocar o **Bússola Sistema PDV** em um computador Windows — do zer
 sem pressupor conhecimento de programação — e também para quem quiser **gerar o
 próprio `.exe`/instalador**.
 
-> **Antes de tudo, a parte honesta.** Esta é a versão **estável `v1.0.0`** (controle interno offline, sem emissão fiscal): serve para
+> **Antes de tudo, a parte honesta.** Esta é a versão **estável `v1.0.1`** (controle interno offline, sem emissão fiscal): serve para
 > testar, demonstrar e desenvolver. Ela **não** emite documento fiscal (NF-e,
 > NFC-e, SAT, cupom fiscal), **não** foi homologada por contador nem por órgão
 > fiscal e **não** deve ser o único sistema de uma loja em operação. Use com
@@ -38,17 +38,21 @@ Três caminhos possíveis. Escolha **um**:
 ## Caminho A — usar o instalador pronto
 
 1. Baixe da página de *Releases* do repositório oficial
-   (<https://github.com/davidcreator/bussolapdv/releases/tag/v1.0.0> — ou
+   (<https://github.com/davidcreator/bussolapdv/releases/tag/v1.0.1> — ou
    <https://github.com/davidcreator/bussolapdv/releases>) **um** destes arquivos:
-   - [`BussolaPDV-1.0.0-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-setup.exe) — instalador recomendado (Inno Setup 6,
+   - [`BussolaPDV-1.0.1-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-setup.exe) — instalador recomendado (Inno Setup 6,
      assistente em português com escolha de pasta e atalho na Área de Trabalho);
-   - [`BussolaPDV-1.0.0-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-setup.msi) — instalador padrão Windows Installer
+   - [`BussolaPDV-1.0.1-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-setup.msi) — instalador padrão Windows Installer
      (WiX Toolset v5, também em português; ideal para instalação silenciosa em
-     lote com `msiexec /i BussolaPDV-1.0.0-setup.msi /qn`);
-   - [`BussolaPDV-1.0.0-win64.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-win64.zip) — versão portátil, para rodar sem instalar
+     lote com `msiexec /i BussolaPDV-1.0.1-setup.msi /qn` **executado como administrador**.
+     **Atenção:** a partir da `v1.0.1` o `.msi` instala **por máquina** em
+     `C:\Program Files\BussolaPDV` (pede UAC) e **não migra** a instalação por
+     usuário da `v1.0.0` — desinstale o `.msi` antigo antes; veja
+     [Desinstalação](#desinstalação);
+   - [`BussolaPDV-1.0.1-win64.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/BussolaPDV-1.0.1-win64.zip) — versão portátil, para rodar sem instalar
      (descompacte em uma pasta sua, por exemplo `C:\BussolaPDV`, e dê dois
      cliques em `BussolaPDV.exe`);
-   - [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/SHA256SUMS.txt) — hashes SHA-256 para conferir a integridade do download.
+   - [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.1/SHA256SUMS.txt) — hashes SHA-256 para conferir a integridade do download.
 2. Se baixou o `setup.exe`, execute-o. Vai aparecer um aviso azul do Windows
    (“O Windows protegeu o computador”) porque **o arquivo não tem assinatura
    digital** — veja [SmartScreen e antivírus](#smartscreen-e-antivírus) antes de
@@ -66,8 +70,10 @@ Três caminhos possíveis. Escolha **um**:
 5. Pronto: entre com o usuário criado e comece a cadastrar produtos em
    *Administração* (ícone de engrenagem na barra lateral).
 
-Instalação em `%LOCALAPPDATA%\Programs\BussolaPDV`; dados em
-`%LOCALAPPDATA%\BussolaPDV`. Para desinstalar, veja
+Com o `setup.exe`, o programa fica em `%LOCALAPPDATA%\Programs\BussolaPDV` (por
+usuário, sem UAC); com o `.msi` da `v1.0.1` em diante, fica em
+`C:\Program Files\BussolaPDV` (por máquina, com UAC). Os dados ficam em
+`%LOCALAPPDATA%\BussolaPDV` nos dois casos. Para desinstalar, veja
 [Desinstalação](#desinstalação).
 
 ---
@@ -313,7 +319,7 @@ Escolhas da receita (`empacotamento\bussola.spec`), e por quê:
 **Inno Setup 6 (`.exe`):**
 
 ```bat
-"%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=1.0.0 empacotamento\instalador.iss
+"%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=1.0.1 empacotamento\instalador.iss
 ```
 
 O `.iss` (salvo em **UTF-8 com BOM** para preservar os acentos em pt-BR) instala
@@ -328,18 +334,32 @@ na Área de Trabalho, registra a desinstalação em *Aplicativos instalados* e
 
 ```bat
 wix build -arch x64 -culture pt-BR -ext WixToolset.UI.wixext ^
-    -b empacotamento -d AppVersion=1.0.0 -d SourceDir="%CD%\dist\BussolaPDV" ^
-    -o dist\instalador\BussolaPDV-1.0.0-setup.msi ^
+    -b empacotamento -d AppVersion=1.0.1 -d SourceDir="%CD%\dist\BussolaPDV" ^
+    -o dist\instalador\BussolaPDV-1.0.1-setup.msi ^
     empacotamento\instalador.wxs
 ```
 
 O `.wxs` gera um único `.msi` com CAB embutido, assistente `WixUI_InstallDir` em
-português do Brasil (`pt-BR`), instalação por usuário sem UAC e desinstalação que
-preserva `%LOCALAPPDATA%\BussolaPDV`. Para instalação silenciosa em lote:
+português do Brasil (`pt-BR`) e instalação **por máquina** em
+`C:\Program Files\BussolaPDV` (`Scope="perMachine"`, exige UAC). Os atalhos vão
+para o Menu Iniciar e a Área de Trabalho **de todos os usuários**, e a
+desinstalação preserva `%LOCALAPPDATA%\BussolaPDV`.
+
+> **Por que por máquina?** Até a `v1.0.0` o `.msi` era por usuário. Numa máquina
+> com UAC e a instalação em outra unidade, o Windows Installer não conseguia
+> definir a segurança dos arquivos de rollback (`D:\Config.Msi\*.rbf`) e
+> exibia centenas de diálogos “Erro: 5” na desinstalação. Elevado, o problema
+> não ocorre. O instalador `.exe` (Inno Setup) continua por usuário, sem UAC.
+>
+> **Migrando da `v1.0.0`:** o Windows Installer não migra entre escopos
+> (por usuário → por máquina). Desinstale o `.msi` antigo **antes** de instalar
+> a `v1.0.1` — veja [Desinstalação](#desinstalação).
+
+Para instalação silenciosa em lote (prompt **como administrador**):
 
 ```bat
-msiexec /i BussolaPDV-1.0.0-setup.msi /qn
-msiexec /i BussolaPDV-1.0.0-setup.msi INSTALLFOLDER="D:\Programas\BussolaPDV" /qn
+msiexec /i BussolaPDV-1.0.1-setup.msi /qn
+msiexec /i BussolaPDV-1.0.1-setup.msi INSTALLFOLDER="D:\Programas\BussolaPDV" /qn
 ```
 
 ### C.5 Compilar pelo GitHub Actions (sem Windows em casa)
@@ -355,7 +375,7 @@ roda em `windows-latest` a cada push na `main`, tag `v*` ou manualmente
 5. compila `setup.exe` (Inno Setup 6) e `setup.msi` (WiX Toolset v5);
 6. valida instalação e desinstalação silenciosa do `.exe` e do `.msi` no próprio runner, conferindo que `%LOCALAPPDATA%\BussolaPDV` permanece intacta;
 7. empacota o `.zip` portátil, gera `SHA256SUMS.txt` e publica tudo em **Artifacts** → `bussolapdv-windows` (retenção 30 dias);
-8. quando disparado por uma tag `v*` (ex.: `git tag v1.0.0 && git push origin v1.0.0`), cria automaticamente uma **Release em rascunho** (*draft*) com os quatro arquivos anexados.
+8. quando disparado por uma tag `v*` (ex.: `git tag v1.0.1 && git push origin v1.0.1`), cria automaticamente uma **Release em rascunho** (*draft*) com os quatro arquivos anexados.
 
 ### C.6 O que foi de fato gerado e testado
 
@@ -366,7 +386,7 @@ Transparência sobre este repositório:
 | Receitas PyInstaller (`bussola.spec`), Inno Setup (`instalador.iss`), WiX v5 (`instalador.wxs`), `build_windows.ps1` e `gerar_instalador.bat` | versionados e validados por `tests/test_empacotamento.py` |
 | Ícone `.ico` e imagens `.bmp` | **gerados** por `empacotamento/gerar_icone.py` a partir do logo oficial |
 | Suíte completa (`pytest`), `ruff` e `mypy` em `windows-latest` | **verificados** no workflow `windows.yml` |
-| `BussolaPDV.exe`, `BussolaPDV-1.0.0-win64.zip`, `setup.exe` e `setup.msi` | **gerados e validados em `windows-latest`** (incluindo fumaça `--version`, `relogio` com `tzdata`, `demo`, `info`, exportação `.xlsx`/`.pdf` e instalação/desinstalação silenciosa preservando a pasta de dados) |
+| `BussolaPDV.exe`, `BussolaPDV-1.0.1-win64.zip`, `setup.exe` e `setup.msi` | **gerados e validados em `windows-latest`** (incluindo fumaça `--version`, `relogio` com `tzdata`, `demo`, `info`, exportação `.xlsx`/`.pdf` e instalação/desinstalação silenciosa preservando a pasta de dados) |
 | Instalação interativa com tela gráfica e impressora física em Windows de balcão | **não** executada no CI; trate o checklist abaixo como roteiro de validação manual |
 
 ---
@@ -377,7 +397,8 @@ São **duas** escolhas diferentes, e é de propósito:
 
 | O quê | Padrão | Dá para escolher? |
 | --- | --- | --- |
-| **Programa** (`.exe`, DLLs) | `%LOCALAPPDATA%\Programs\BussolaPDV` | **Sim**, na tela “Selecionar pasta de destino” do instalador |
+| **Programa** (`.exe`, DLLs) — instalador `.exe` | `%LOCALAPPDATA%\Programs\BussolaPDV` | **Sim**, na tela “Selecionar pasta de destino” do instalador |
+| **Programa** (`.exe`, DLLs) — instalador `.msi` (`v1.0.1`+) | `C:\Program Files\BussolaPDV` (por máquina, com UAC) | **Sim**, na tela “Selecionar pasta de destino” ou via `INSTALLFOLDER=...` |
 | **Dados** (base, cópias, relatórios, logs) | `%LOCALAPPDATA%\BussolaPDV` | **Sim**, na tela de primeiro uso (“Pasta dos dados”) ou depois em *Administração → Manutenção* |
 | Código + `.venv` (Caminho B) | onde você clonou | Sim, é só a pasta de onde você roda |
 
@@ -391,7 +412,11 @@ Ao rodar `BussolaPDV-<versão>-setup.exe`, o assistente mostra “Selecionar pas
 de destino”. Troque ali para a unidade que quiser, por exemplo
 `D:\Programas\BussolaPDV`. O padrão (`%LOCALAPPDATA%\Programs`) não pede senha
 de administrador; pastas em `C:\Program Files` pedem UAC e **não** são
-recomendadas para instalação por usuário.
+recomendadas para o `.exe` (por usuário). Já o `.msi` da `v1.0.1` em diante
+instala **por máquina** em `C:\Program Files\BussolaPDV`, sempre com UAC —
+nesse caso, escolher outra pasta de destino (ex.: `D:\Programas\BussolaPDV`)
+continua possível, inclusive via `msiexec /i ... INSTALLFOLDER="D:\Programas\BussolaPDV"`,
+e é a recomendação quando o disco do sistema é pequeno.
 
 ### Escolher a pasta dos dados (primeiro uso)
 
@@ -513,7 +538,7 @@ consequências previsíveis:
    oficiais do repositório e clique em **Mais informações** → **Executar assim
    mesmo**. O SHA-256 de cada artefato fica no corpo da Release (e em
    `SHA256SUMS.txt`); compare com
-   `Get-FileHash .\BussolaPDV-1.0.0-setup.exe -Algorithm SHA256` (o PowerShell
+   `Get-FileHash .\BussolaPDV-1.0.1-setup.exe -Algorithm SHA256` (o PowerShell
    imprime em maiúsculas, o que é equivalente).
 3. **Antivírus** pode sinalizar o executável do PyInstaller por heurística
    (“programa desconhecido que cria outros arquivos”). Isso é comportamento
@@ -554,7 +579,59 @@ Faça isso no computador da loja, antes de usar para valer:
 instalados* → **Bússola Sistema PDV** → *Desinstalar*.
 
 A desinstalação remove **o programa** e mantém a base em
-`%LOCALAPPDATA%\BussolaPDV`. Para apagar também os dados (irreversível): apague
+`%LOCALAPPDATA%\BussolaPDV`. Os detalhes por instalador:
+
+- **`.exe` (Inno Setup)** — desinstala por usuário, sem UAC, sem tocar na base.
+- **`.msi` da `v1.0.1` em diante (por máquina)** — a desinstalação pede UAC
+  (elevação automática) e preserva a base e os atalhos de todos os usuários.
+- **`.msi` da `v1.0.0` ou anterior (por usuário) — "Erro: 5" nos arquivos
+  `D:\Config.Msi\*.rbf`:** em algumas máquinas a desinstalação exibia uma
+  sequência interminável de diálogos “Não foi possível definir segurança de
+  arquivo para o arquivo …Config.Msi\<nome>.rbf. Erro: 5.”. É uma limitação do
+  Windows Installer: a instalação por usuário não é elevada e o serviço não
+  consegue definir a segurança dos arquivos de rollback `.rbf` quando a pasta
+  `Config.Msi` vai parar numa unidade não-sistema (por exemplo `D:\`, a unidade
+  com mais espaço livre no momento, ou unidade de onde você abriu o `.msi`).
+  Para remover o `.msi` antigo:
+
+  1. Feche o Bússola PDV e qualquer janela dele em segundo plano; se preciso:
+
+     ```bat
+     taskkill /F /IM BussolaPDV.exe /IM BussolaPDV-console.exe
+     ```
+
+  2. Descubra o código do produto (GUID) na própria tela de *Aplicativos
+     instalados* (ou, no PowerShell):
+
+     ```powershell
+     Get-CimInstance Win32_Product -Filter "Name like '%ssola%'" |
+         Select-Object Name, IdentifyingNumber
+     ```
+
+  3. Desinstale **pelo mesmo usuário que instalou**, em um Prompt de Comando
+     normal (sem elevar), desligando o rollback:
+
+     ```bat
+     msiexec /x {GUID-DO-PRODUTO} /qb DISABLEROLLBACK=1
+     ```
+
+     `DISABLEROLLBACK=1` pula a criação dos `.rbf` — seguro aqui porque a
+     desinstalação remove só o programa, nunca a base em
+     `%LOCALAPPDATA%\BussolaPDV`.
+
+  4. Se ainda falhar, um **administrador** precisa remover a pasta de rollback
+     corrompida e repetir o passo 3:
+
+     ```bat
+     rd /s /q D:\Config.Msi
+     ```
+
+     (apague `<unidade>\Config.Msi` da unidade indicada no erro — por exemplo
+     `D:\Config.Msi`. Essa pasta não contém dados pessoais seus: são arquivos
+     temporários de rollback de instalações anteriores.)
+
+  5. Instale a `v1.0.1` (`.msi` por máquina, com UAC) ou o `setup.exe` por
+     usuário. A base continua intocada. Para apagar também os dados (irreversível): apague
 essa pasta depois de guardar a cópia de segurança. Se quiser zerar a instalação
 mantendo o programa, apague apenas `pdv.db`, `pdv.db-wal` e `pdv.db-shm` — na
 próxima abertura o programa volta ao assistente de primeiro uso.

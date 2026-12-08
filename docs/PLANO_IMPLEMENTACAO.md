@@ -15,6 +15,7 @@ repositório. **Nada é marcado como pronto sem teste executado.**
 | 8. Fechamento, dashboard, exportação e impressão | **Implementado e testado** | fechamento do dia com snapshot, dashboard com KPIs, **exportação `.xlsx` e `.pdf`** e **impressão 58/80 mm + A4** (validação em campo confirmada em 2026-12-08) |
 | 9. Backup/restore, importação e empacotamento | **Implementado e testado** | backup verificado (local + S3/Azure opcionais), **importação CSV/XLSX com prévia (P10)** e **instaladores nativos** Windows (`.exe`/`.msi`/`.zip`), Linux (`.tar.gz`) e macOS (`.dmg`/`.zip`) |
 | 10. QA em campo, governança e release `v1.0.0` | **Concluído (`v1.0.0` Estável)** | `NOTICE.md`, `SECURITY.md`, padrões oficiais em `docs/DECISOES.md`, validação de campo confirmada em `docs/PLANO_TESTES.md` (`2026-12-08`) |
+| 11. Manutenção `v1.0.1` (correção do `.msi`) | **Concluído (`v1.0.1` Estável)** | `Scope="perMachine"` em `empacotamento/instalador.wxs` (`P17`); `tests/test_empacotamento.py` atualizado; notas em `docs/releases/v1.0.1.md` |
 
 ## Módulos da especificação
 

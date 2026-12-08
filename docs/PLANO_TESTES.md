@@ -1,7 +1,7 @@
 # Plano de testes e critérios de aceite
 
 > **Projeto:** Bússola Sistema PDV Open Source
-> **Estado atual:** **validado para `v1.0.0` (Estável)** — suíte automatizada verde no CI (`.github/workflows/ci.yml`, Python 3.12 e 3.13, `QT_QPA_PLATFORM=offscreen`), testes de fumaça dos pacotes nativos (Windows, Linux e macOS) e validação manual de campo confirmada pelo responsável em `2026-12-08`.
+> **Estado atual:** **validado para `v1.0.1` (Estável)** — suíte automatizada verde no CI (`.github/workflows/ci.yml`, Python 3.12 e 3.13, `QT_QPA_PLATFORM=offscreen`), testes de fumaça dos pacotes nativos (Windows, Linux e macOS) e validação manual de campo confirmada pelo responsável em `2026-12-08`.
 
 ## Como executar localmente
 
@@ -35,6 +35,8 @@ crediário com parcelas. Nenhum dado pessoal real é usado.
 ## Aceite manual em hardware real (✅ confirmado pelo responsável em 2026-12-08)
 > *Nota:* o ambiente de CI executa testes offscreen sem periféricos físicos; os itens abaixo
 > foram validados externamente sobre a Beta `v0.16.0` e aprovados pelo mantenedor para a `v1.0.0`.
+
+> **Nota (`2026-12-08`, `v1.0.1`):** a única mudança funcional da `v1.0.1` é o instalador Windows `.msi` (`Scope="perMachine"`); o código do app é idêntico ao da `v1.0.0`. A validação de campo registrada acima segue válida para a `v1.0.1`.
 
 - [x] Impressão física em bobina térmica 58 mm e 80 mm (USB/rede) e folha A4 ([`docs/IMPRESSAO.md`](IMPRESSAO.md), seção 4).
 - [x] Conferência visual em máquina Windows física com DPI 100%, 125% e 150% (`P12`).

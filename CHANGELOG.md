@@ -2,6 +2,33 @@
 
 Formato inspirado em Keep a Changelog; versionamento semântico a partir de releases executáveis.
 
+## [1.0.1] — 2026-12-08 — Correção do instalador `.msi` (desinstalação “Erro: 5”)
+
+### Corrigido
+
+- **Instalador `.msi` (WiX Toolset v5) passa a instalar por máquina:** `Scope="perUser"` →
+  `Scope="perMachine"`, com instalação em `C:\Program Files\BussolaPDV` (Program Files x64),
+  elevação UAC, registro em `HKLM` e atalhos no Menu Iniciar/Área de Trabalho para todos os
+  usuários (as pastas `ProgramMenuFolder` e `DesktopFolder` resolvem para o perfil de todos
+  os usuários com `ALLUSERS=1`). Isso elimina a sequência interminável de diálogos
+  “Não foi possível definir segurança de arquivo para o arquivo '…Config.Msi\*.rbf'. Erro: 5.”
+  (`SetFileSecurity` — `ACCESS_DENIED`) exibida na desinstalação da `v1.0.0` em máquinas com
+  UAC quando a pasta de rollback `Config.Msi` ia para uma unidade não-sistema (ex.: `D:\`)
+  (`P17`). A instalação por usuário, sem UAC, permanece no instalador `.exe` (Inno Setup).
+- **Migração:** o Windows Installer **não** migra entre escopos (por usuário → por máquina).
+  Quem instalou a `v1.0.0` via `.msi` deve desinstalá-la antes (`msiexec /x {GUID} /qb
+  DISABLEROLLBACK=1`) — passo a passo em `docs/INSTALACAO_WINDOWS.md` e `docs/releases/v1.0.1.md`.
+  A base em `%LOCALAPPDATA%\BussolaPDV` nunca é tocada pela desinstalação.
+
+### Notas
+
+- Código do aplicativo **idêntico** ao da `v1.0.0` (somente metadados de versão, instalador
+  `.msi` e documentação). `tests/test_empacotamento.py` atualizado para exigir
+  `Scope="perMachine"`. Esquema SQLite, `UpgradeCode` do `.msi` e comportamento offline
+  permanecem os mesmos.
+
+---
+
 ## [1.0.0] — 2026-12-08 — Primeira versão estável (controle interno offline)
 
 ### Alterado

@@ -1,7 +1,7 @@
 ﻿Bússola Sistema PDV Open Source — aviso importante
 ==================================================
 
-1. Este programa é voltado a CONTROLE INTERNO OFFLINE (v1.0.0). Ele NÃO é
+1. Este programa é voltado a CONTROLE INTERNO OFFLINE (v1.0.1). Ele NÃO é
    homologado fiscalmente e NÃO
    emite NF-e, NFC-e, SAT ou cupom fiscal. O comprovante que ele imprime é
    documento interno, sem valor fiscal.

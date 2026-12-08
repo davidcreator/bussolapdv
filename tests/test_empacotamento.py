@@ -48,13 +48,13 @@ def test_versao_do_msi_bate_com_o_pacote():
     assert f'<?define AppVersion = "{__version__}" ?>' in texto
 
 
-def test_msi_wix_e_xml_valido_e_por_usuario():
+def test_msi_wix_e_xml_valido_e_por_maquina():
     wxs = EMPACOTAMENTO / "instalador.wxs"
     raiz = ET.parse(wxs).getroot()  # noqa: S314 - arquivo versionado do próprio repositório
     ns = {"wix": "http://wixtoolset.org/schemas/v4/wxs"}
     pacote = raiz.find("wix:Package", ns)
     assert pacote is not None
-    assert pacote.attrib["Scope"] == "perUser"
+    assert pacote.attrib["Scope"] == "perMachine"
     assert pacote.attrib["Language"] == "1046"
     assert pacote.attrib["UpgradeCode"]
     # Nenhum arquivo estático referenciado pode ter sumido.
