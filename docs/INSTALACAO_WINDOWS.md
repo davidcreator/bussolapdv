@@ -4,7 +4,7 @@ Guia para colocar o **Bússola Sistema PDV** em um computador Windows — do zer
 sem pressupor conhecimento de programação — e também para quem quiser **gerar o
 próprio `.exe`/instalador**.
 
-> **Antes de tudo, a parte honesta.** Esta é uma versão **pré-alfa**: serve para
+> **Antes de tudo, a parte honesta.** Esta é uma versão **Beta** (controle interno offline, sem emissão fiscal): serve para
 > testar, demonstrar e desenvolver. Ela **não** emite documento fiscal (NF-e,
 > NFC-e, SAT, cupom fiscal), **não** foi homologada por contador nem por órgão
 > fiscal e **não** deve ser o único sistema de uma loja em operação. Use com
@@ -38,17 +38,17 @@ Três caminhos possíveis. Escolha **um**:
 ## Caminho A — usar o instalador pronto
 
 1. Baixe da página de *Releases* do repositório oficial
-   (<https://github.com/davidcreator/bussolapdv/releases/tag/v0.15.1> — ou
+   (<https://github.com/davidcreator/bussolapdv/releases/tag/v0.16.0> — ou
    <https://github.com/davidcreator/bussolapdv/releases>) **um** destes arquivos:
-   - [`BussolaPDV-0.15.1-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.exe) — instalador recomendado (Inno Setup 6,
+   - [`BussolaPDV-0.16.0-setup.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/BussolaPDV-0.16.0-setup.exe) — instalador recomendado (Inno Setup 6,
      assistente em português com escolha de pasta e atalho na Área de Trabalho);
-   - [`BussolaPDV-0.15.1-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-setup.msi) — instalador padrão Windows Installer
+   - [`BussolaPDV-0.16.0-setup.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/BussolaPDV-0.16.0-setup.msi) — instalador padrão Windows Installer
      (WiX Toolset v5, também em português; ideal para instalação silenciosa em
-     lote com `msiexec /i BussolaPDV-0.15.1-setup.msi /qn`);
-   - [`BussolaPDV-0.15.1-win64.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/BussolaPDV-0.15.1-win64.zip) — versão portátil, para rodar sem instalar
+     lote com `msiexec /i BussolaPDV-0.16.0-setup.msi /qn`);
+   - [`BussolaPDV-0.16.0-win64.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/BussolaPDV-0.16.0-win64.zip) — versão portátil, para rodar sem instalar
      (descompacte em uma pasta sua, por exemplo `C:\BussolaPDV`, e dê dois
      cliques em `BussolaPDV.exe`);
-   - [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v0.15.1/SHA256SUMS.txt) — hashes SHA-256 para conferir a integridade do download.
+   - [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/SHA256SUMS.txt) — hashes SHA-256 para conferir a integridade do download.
 2. Se baixou o `setup.exe`, execute-o. Vai aparecer um aviso azul do Windows
    (“O Windows protegeu o computador”) porque **o arquivo não tem assinatura
    digital** — veja [SmartScreen e antivírus](#smartscreen-e-antivírus) antes de
@@ -313,7 +313,7 @@ Escolhas da receita (`empacotamento\bussola.spec`), e por quê:
 **Inno Setup 6 (`.exe`):**
 
 ```bat
-"%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=0.15.1 empacotamento\instalador.iss
+"%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=0.16.0 empacotamento\instalador.iss
 ```
 
 O `.iss` (salvo em **UTF-8 com BOM** para preservar os acentos em pt-BR) instala
@@ -328,8 +328,8 @@ na Área de Trabalho, registra a desinstalação em *Aplicativos instalados* e
 
 ```bat
 wix build -arch x64 -culture pt-BR -ext WixToolset.UI.wixext ^
-    -b empacotamento -d AppVersion=0.15.1 -d SourceDir="%CD%\dist\BussolaPDV" ^
-    -o dist\instalador\BussolaPDV-0.15.1-setup.msi ^
+    -b empacotamento -d AppVersion=0.16.0 -d SourceDir="%CD%\dist\BussolaPDV" ^
+    -o dist\instalador\BussolaPDV-0.16.0-setup.msi ^
     empacotamento\instalador.wxs
 ```
 
@@ -338,8 +338,8 @@ português do Brasil (`pt-BR`), instalação por usuário sem UAC e desinstalaç
 preserva `%LOCALAPPDATA%\BussolaPDV`. Para instalação silenciosa em lote:
 
 ```bat
-msiexec /i BussolaPDV-0.15.1-setup.msi /qn
-msiexec /i BussolaPDV-0.15.1-setup.msi INSTALLFOLDER="D:\Programas\BussolaPDV" /qn
+msiexec /i BussolaPDV-0.16.0-setup.msi /qn
+msiexec /i BussolaPDV-0.16.0-setup.msi INSTALLFOLDER="D:\Programas\BussolaPDV" /qn
 ```
 
 ### C.5 Compilar pelo GitHub Actions (sem Windows em casa)
@@ -355,7 +355,7 @@ roda em `windows-latest` a cada push na `main`, tag `v*` ou manualmente
 5. compila `setup.exe` (Inno Setup 6) e `setup.msi` (WiX Toolset v5);
 6. valida instalação e desinstalação silenciosa do `.exe` e do `.msi` no próprio runner, conferindo que `%LOCALAPPDATA%\BussolaPDV` permanece intacta;
 7. empacota o `.zip` portátil, gera `SHA256SUMS.txt` e publica tudo em **Artifacts** → `bussolapdv-windows` (retenção 30 dias);
-8. quando disparado por uma tag `v*` (ex.: `git tag v0.15.1 && git push origin v0.15.1`), cria automaticamente uma **Release em rascunho** (*draft*) com os quatro arquivos anexados.
+8. quando disparado por uma tag `v*` (ex.: `git tag v0.16.0 && git push origin v0.16.0`), cria automaticamente uma **Release em rascunho** (*draft*) com os quatro arquivos anexados.
 
 ### C.6 O que foi de fato gerado e testado
 
@@ -366,7 +366,7 @@ Transparência sobre este repositório:
 | Receitas PyInstaller (`bussola.spec`), Inno Setup (`instalador.iss`), WiX v5 (`instalador.wxs`), `build_windows.ps1` e `gerar_instalador.bat` | versionados e validados por `tests/test_empacotamento.py` |
 | Ícone `.ico` e imagens `.bmp` | **gerados** por `empacotamento/gerar_icone.py` a partir do logo oficial |
 | Suíte completa (`pytest`), `ruff` e `mypy` em `windows-latest` | **verificados** no workflow `windows.yml` |
-| `BussolaPDV.exe`, `BussolaPDV-0.15.1-win64.zip`, `setup.exe` e `setup.msi` | **gerados e validados em `windows-latest`** (incluindo fumaça `--version`, `relogio` com `tzdata`, `demo`, `info`, exportação `.xlsx`/`.pdf` e instalação/desinstalação silenciosa preservando a pasta de dados) |
+| `BussolaPDV.exe`, `BussolaPDV-0.16.0-win64.zip`, `setup.exe` e `setup.msi` | **gerados e validados em `windows-latest`** (incluindo fumaça `--version`, `relogio` com `tzdata`, `demo`, `info`, exportação `.xlsx`/`.pdf` e instalação/desinstalação silenciosa preservando a pasta de dados) |
 | Instalação interativa com tela gráfica e impressora física em Windows de balcão | **não** executada no CI; trate o checklist abaixo como roteiro de validação manual |
 
 ---
@@ -513,7 +513,7 @@ consequências previsíveis:
    oficiais do repositório e clique em **Mais informações** → **Executar assim
    mesmo**. O SHA-256 de cada artefato fica no corpo da Release (e em
    `SHA256SUMS.txt`); compare com
-   `Get-FileHash .\BussolaPDV-0.15.1-setup.exe -Algorithm SHA256` (o PowerShell
+   `Get-FileHash .\BussolaPDV-0.16.0-setup.exe -Algorithm SHA256` (o PowerShell
    imprime em maiúsculas, o que é equivalente).
 3. **Antivírus** pode sinalizar o executável do PyInstaller por heurística
    (“programa desconhecido que cria outros arquivos”). Isso é comportamento

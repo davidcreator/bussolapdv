@@ -816,11 +816,11 @@ justamente o tipo de anúncio que o projeto evita.
 | P4 | Limites de desconto | 5% operador / 15% gerente (exemplos do protótipo) | confirmação da política da loja |
 | P5 | Estoque negativo | Permitido com autorização de gerente | confirmar se a loja aceita |
 | P6 | Retenção/LGPD | Dados mínimos; documento mascarado na UI | prazo de guarda e base legal |
-| P7 | Licença/titularidade | GPL-2.0-or-later declarada no `pyproject` | confirmar titular e imagens de referência |
-| P8 | Distribuição | Não empacotada nesta entrega | escolha PyInstaller/MSI + assinatura |
-| P9 | Backup criptografado | Backup com manifesto e `sha256`; **sem criptografia** (v0.9.0) | decisão de chave e proteção |
-| P11 | Recuperação do Admin Master | Sem tela de recuperação; única saída é procedimento no banco | procedimento aceito pela loja (quem guarda a senha mestra) |
-| P10 | Importação da planilha | Não implementada | mapeamento e validação aprovados |
+| P7 | Licença/titularidade | **Concluído na v0.16.0 (Beta)**: `Copyright (C) 2026 David Lima de Almeida`, `GPL-2.0-or-later` e tabela de licenças de terceiros em `NOTICE.md`; contato `contato@davidalmeida.xyz` em `SECURITY.md` | nada para o ciclo Beta |
+| P8 | Distribuição | **Pacotes nativos em produção (v0.15.1+)**: `.exe` (Inno), `.msi` (WiX v5), `.zip` Windows, `.tar.gz` Linux, `.dmg`/`.zip` macOS com `SHA256SUMS.txt` unificado (`release.yml`) | opcional: certificado de assinatura digital (Authenticode / Apple Developer) |
+| P9 | Backup criptografado | Backup com manifesto e `sha256`; **sem criptografia** (v0.9.0) | decisão de chave e proteção antes da v1.0.0 |
+| ~~P11~~ | ~~Recuperação do Admin Master~~ | **Entregue na v0.16.0 (Beta)**: `bussola recuperar-master` (CLI exclusivamente local, fora da API HTTP, exige motivo, valida senha Argon2id, faz cópia preventiva, desbloqueia/reativa e audita `MASTER_RECUPERADO`) | definir na loja quem tem acesso físico à máquina |
+| ~~P10~~ | ~~Importação da planilha~~ | **Entregue na v0.16.0 (Beta)**: `Produtos → Importar planilha` e `bussola importar-produtos` (`.csv`/`.xlsx` stdlib-only, modelo CSV, prévia linha a linha, zero `float`, transação atômica, atualização seletiva e saldo inicial apenas em novos) | nada para o ciclo Beta |
 | P13 | Homologação fiscal | **Fora desta fase**; contrato do emissor pronto e desligado | decisão de negócio + contador + certificado (`docs/FISCAL.md`) |
 | P14 | Nuvem AWS/Azure | **Clientes S3 e Azure funcionando (ADR-034)**, sem SDK; falta a conta | contratar conta, definir retenção e quem guarda a chave (`docs/NUVEM.md`) |
 | P15 | Crédito a favor do cliente | Devolução só abate parcela em aberto | decisão de produto (`docs/DEVOLUCOES.md`) |

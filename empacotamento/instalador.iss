@@ -6,7 +6,7 @@
 ; (.msi), veja `empacotamento\instalador.wxs` (WiX Toolset v5).
 ;
 ; Compilar:
-;   ISCC.exe /DAppVersion=0.15.1 empacotamento\instalador.iss
+;   ISCC.exe /DAppVersion=0.16.0 empacotamento\instalador.iss
 ;
 ; IMPORTANTE: mantenha este arquivo salvo em UTF-8 com BOM para que o Inno
 ; Setup 6 exiba corretamente todos os acentos em português do Brasil.
@@ -24,7 +24,7 @@
 ;  * Sem tarefa agendada, sem serviço, sem acesso à rede: o app é offline.
 
 #ifndef AppVersion
-  #define AppVersion "0.15.1"
+  #define AppVersion "0.16.0"
 #endif
 #define AppName "Bússola Sistema PDV"
 #define AppShortName "BussolaPDV"
@@ -120,7 +120,7 @@ procedure InitializeWizard();
 begin
   WizardForm.WelcomeLabel2.Caption :=
     'Este assistente instala o Bússola Sistema PDV (versão {#AppVersion}).' + #13#10 + #13#10 +
-    'O programa é offline, não emite documento fiscal e ainda está em pré-alfa: ' +
+    'O programa é offline, não emite documento fiscal e está em fase beta (controle interno): ' +
     'não use como único sistema de uma loja em operação.' + #13#10 + #13#10 +
     'A base de dados fica em %LOCALAPPDATA%\BussolaPDV (ou na pasta escolhida ' +
     'no primeiro uso) e sobrevive à desinstalação.';

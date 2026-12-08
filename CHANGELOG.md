@@ -2,7 +2,35 @@
 
 Formato inspirado em Keep a Changelog; versionamento semântico a partir de releases executáveis.
 
-## [Não lançado] — 2026-12-07 — Identidade visual em alta resolução, destaque de doações e instaladores Windows
+## [0.16.0] — 2026-12-07 — Fase Beta: importação CSV/XLSX, recuperação Admin Master e governança
+
+### Adicionado
+
+- **Importação de catálogo de produtos (`.csv` e `.xlsx`) com prévia (P10):**
+  - Leitor 100% biblioteca padrão (`src/bussola_pdv/infra/importacao/planilha.py`): `.csv` (`;`, `,`, `\t` em UTF-8/BOM ou cp1252/Latin-1) e `.xlsx` (`sharedStrings`, `inlineStr`, células numéricas/booleanas, referência de coluna e proteção contra *zip bomb*).
+  - Serviço `ServicoImportacaoProdutos` (`src/bussola_pdv/aplicacao/importacao.py`): sinônimos de cabeçalhos, dinheiro em centavos inteiros (`Dinheiro.de_texto`, zero `float`), quantidades respeitando escala da unidade, detecção de duplicidades/colisões de EAN, gravação atômica em transação única, atualização seletiva (preserva colunas ausentes na planilha), saldo inicial seguro (somente em novos produtos) e auditoria `PRODUTOS_IMPORTADOS`.
+  - Diálogo Qt **Produtos → Importar planilha** (`src/bussola_pdv/ui/importacao.py`) com botão **Salvar modelo CSV…** (UTF-8 BOM com `;`) e prévia colorida linha a linha.
+  - Subcomando CLI `bussola importar-produtos` (`--modelo`, prévia segura por padrão, `--aplicar`, `--atualizar`, `--ignorar-erros`).
+- **Recuperação local e auditada de Admin Master (P11):**
+  - Módulo exclusivamente local `src/bussola_pdv/aplicacao/recuperacao.py` (**fora** de `ServicoUsuarios` e jamais exposto pelo executor remoto HTTP — ADR-036).
+  - Subcomando CLI `bussola recuperar-master` (`--listar`, `--login`, `--senha` / prompt oculto / `BUSSOLA_NOVA_SENHA_MASTER`, `--motivo`, cópia preventiva verificada antes de alterar).
+  - Redefine a senha com Argon2id, zera `tentativas_falhas`/`bloqueado_ate`, reativa conta inativa e registra `MASTER_RECUPERADO` na cadeia SHA-256 (`origem="CLI_LOCAL"`).
+- **Notas da versão `v0.16.0`** em `docs/releases/v0.16.0.md` e suítes `tests/test_recuperacao_master.py` e `tests/test_importacao_produtos.py`.
+
+### Alterado
+
+- **Promoção para Beta (`0.16.0`):** `Development Status :: 4 - Beta` em `pyproject.toml`, rótulos de UI/CLI/instaladores atualizados de *pré-alfa* para **beta** (versão sincronizada em `pyproject.toml`, `__init__.py`, `instalador.iss`, `instalador.wxs`, `versao_info.txt`).
+- **Governança e licenciamento (P7/P8):** `NOTICE.md` preenchido (`Copyright (C) 2026 David Lima de Almeida`, `GPL-2.0-or-later`, tabela de licenças de terceiros), `SECURITY.md` atualizado (`contato@davidalmeida.xyz` + GitHub Security Advisories + modelo de ameaça) e `CONTRIBUTING.md` atualizado apontando para `CONTRIBUINDO.md`.
+- **Documentação sincronizada:** `docs/ROADMAP.md`, `docs/PLANO_TESTES.md`, `docs/PLANO_IMPLEMENTACAO.md`, `docs/GITHUB_PUBLICACAO.md`, `docs/DECISOES.md`, `ferramentas/manual_conteudo.py`, `manual/index.html` e `README.md`.
+- **Proteção no workflow `Windows` (`.github/workflows/windows.yml`):** pula upload automático quando a *Release* da tag já está publicada (`isDraft == false`), evitando sobrescrever `SHA256SUMS.txt` unificado de múltiplas plataformas.
+
+### Removido
+
+- Pastas legadas sem referência (`compactados/`, `py/`, `uploads/`). A pasta `prototipo/` foi preservada como referência histórica.
+
+---
+
+## [0.15.1] — 2026-12-07 — Identidade visual em alta resolução, destaque de doações e instaladores Windows
 
 ### Adicionado
 

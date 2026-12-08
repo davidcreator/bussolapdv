@@ -313,7 +313,7 @@ class TestCascaDaJanela:
         try:
             assert janela.barra_lateral.isVisibleTo(janela) or janela.barra_lateral.parent() is not None
             assert janela.barra_superior.rotulo_pagina.text().endswith("PDV")
-            assert "pré-alfa" in janela.rodape.direita.text()
+            assert "beta" in janela.rodape.direita.text()
             assert janela.cabecalho.titulo.text() == "PDV"
             assert janela.cabecalho.trilha.text() == "Início  ›  PDV"
         finally:
