@@ -2,7 +2,7 @@
 
 > **Projeto:** Bússola Sistema PDV Open Source
 > **Repositório:** <https://github.com/davidcreator/bussolapdv>
-> **Estado atual:** **publicado** — primeira pré-release multiplataforma publicada em `v0.15.1` (2026-12-07); linha atual em **`v0.16.0` (Beta)**.
+> **Estado atual:** **publicado — `v1.0.0` (Estável)** (histórico: pré-alfa `v0.15.1` em 2026-12-07, Beta `v0.16.0` em 2026-12-08).
 
 ## Itens concluídos
 - [x] Nome oficial definido: **Bússola Sistema PDV Open Source** (`davidcreator/bussolapdv`).

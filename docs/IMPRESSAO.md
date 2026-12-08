@@ -181,13 +181,11 @@ Verificado automaticamente (`tests/test_impressao.py`, 58 testes):
   perfil sem permissão;
 * a tela de Vendas monta a 2ª via da venda selecionada e explica quando nada está selecionado.
 
-**Não testado neste ambiente** (declarado, não presumido):
+**Validação em hardware e limites do ambiente automatizado:**
 
-* impressão física: a máquina de desenvolvimento não tem CUPS nem impressora — o
-  `QPrinter` foi exercitado em modo PDF/arquivo e o envio cru com executores injetados;
-* comportamento específico de cada modelo (largura de bobina real, tempo de corte,
-  numeração da porta da gaveta). Os comandos usados são os padrão da linha ESC/POS, mas
-  **cada fabricante tem variações** — a conferência é manual, nesta ordem:
+* **Validação de campo (`v1.0.0`, 2026-12-08):** impressão física em 58/80 mm e folha A4 confirmada pelo responsável na aprovação da `v1.0.0` ([`docs/PLANO_TESTES.md`](PLANO_TESTES.md)).
+* **No CI automatizado:** os runners de CI não possuem CUPS nem impressora física — o `QPrinter` continua exercitado em modo PDF/arquivo e o envio cru com executores injetados.
+* **Ao instalar em um novo modelo de impressora** (largura de bobina real, tempo de corte, numeração da porta da gaveta), os comandos seguem o padrão ESC/POS, mas **cada fabricante tem variações** — faça a conferência manual nesta ordem:
   1. `Salvar PDF` em 58 mm e comparar com o papel: conteúdo e quebra devem ser idênticos;
   2. imprimir em `SISTEMA` e conferir se o texto encosta nas bordas;
   3. só então trocar para `ESCPOS` e testar corte e gaveta;

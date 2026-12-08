@@ -4,15 +4,15 @@ Este documento responde a duas perguntas: **qual é o jeito simples** de gerar o
 pacote e **qual é o passo a passo manual**, para quando o script não servir ou você
 quiser entender o que ele faz.
 
-> **Só quer baixar o instalador pronto?** Os pacotes oficiais da versão **`v0.16.0` (Beta)** ficam em
-> **[GitHub Releases](https://github.com/davidcreator/bussolapdv/releases/tag/v0.16.0)**:
-> [Windows `.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/BussolaPDV-0.16.0-setup.exe) ·
-> [Windows `.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/BussolaPDV-0.16.0-setup.msi) ·
-> [Windows `.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/BussolaPDV-0.16.0-win64.zip) ·
-> [Linux `.tar.gz`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/BussolaPDV-0.16.0-linux-x86_64.tar.gz) ·
-> [macOS `.dmg`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/BussolaPDV-0.16.0-macos.dmg) ·
-> [macOS `.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/BussolaPDV-0.16.0-macos.zip) ·
-> [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v0.16.0/SHA256SUMS.txt).
+> **Só quer baixar o instalador pronto?** Os pacotes oficiais da versão **`v1.0.0` (Estável)** ficam em
+> **[GitHub Releases](https://github.com/davidcreator/bussolapdv/releases/tag/v1.0.0)**:
+> [Windows `.exe`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-setup.exe) ·
+> [Windows `.msi`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-setup.msi) ·
+> [Windows `.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-win64.zip) ·
+> [Linux `.tar.gz`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-linux-x86_64.tar.gz) ·
+> [macOS `.dmg`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-macos.dmg) ·
+> [macOS `.zip`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/BussolaPDV-1.0.0-macos.zip) ·
+> [`SHA256SUMS.txt`](https://github.com/davidcreator/bussolapdv/releases/download/v1.0.0/SHA256SUMS.txt).
 > Para publicar ou atualizar uma release, veja [RELEASES.md](RELEASES.md).
 
 ## A regra que não dá para contornar

@@ -798,7 +798,7 @@ def ctx_stamp() -> str:
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bussola",
-        description=f"{__app_name__} — PDV desktop offline (beta, controle interno sem emissão fiscal).",
+        description=f"{__app_name__} — PDV desktop offline (controle interno, sem emissão fiscal).",
     )
     parser.add_argument("--version", action="version", version=f"{__app_name__} {__version__}")
     sub = parser.add_subparsers(dest="comando", required=True)

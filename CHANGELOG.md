@@ -2,6 +2,32 @@
 
 Formato inspirado em Keep a Changelog; versionamento semântico a partir de releases executáveis.
 
+## [1.0.0] — 2026-12-08 — Primeira versão estável (controle interno offline)
+
+### Alterado
+
+- **Promoção para versão estável (`1.0.0`, `Latest`):** código congelado sobre a base validada da
+  Beta `v0.16.0`, mantendo compatibilidade integral com as migrações SQLite (`0001`–`0006`).
+- **Metadados e interface:** classificador atualizado para `Development Status :: 5 - Production/Stable`
+  em `pyproject.toml`; rótulos e avisos de *pré-alfa/beta* removidos da interface (`janela.py`,
+  `login.py`, `widgets.py`, diagnóstico em `administracao.py`), da CLI (`cli.py`) e dos textos do
+  instalador Windows (`instalador.iss`, `AVISO.txt`, `LEIA-ME.txt`, `licenca.rtf`, `LEIA-ME.md`),
+  mantendo o aviso claro de uso offline para controle interno sem emissão fiscal (`ADR-029`).
+- **Decisões operacionais formalizadas (`docs/DECISOES.md`):** confirmados como padrões oficiais
+  da linha `1.0.0` os itens `P3` (encargos desligados de fábrica), `P4` (descontos 5% operador /
+  15% gerente), `P5` (estoque negativo somente com autorização de gerente), `P6` (retenção/LGPD
+  sob responsabilidade da loja controladora) e `P15` (devolução abatendo parcela em aberto, sem
+  crédito automático).
+- **Validação de campo registrada (`docs/PLANO_TESTES.md`, `docs/IMPRESSAO.md`, `P12`):**
+  impressão (58/80 mm e A4), escala DPI no Windows (100/125/150%), leitor de código de barras USB,
+  importação CSV/XLSX, backup/restauração e operação confirmados pelo responsável do projeto.
+- **Documentação e release:** adicionadas as notas `docs/releases/v1.0.0.md`, atualizados
+  `README.md`, `SECURITY.md`, `docs/ROADMAP.md`, `docs/PLANO_IMPLEMENTACAO.md`,
+  `docs/GITHUB_PUBLICACAO.md`, `docs/PACOTES.md`, `docs/INSTALACAO_WINDOWS.md`,
+  `.github/workflows/release.yml` e regenerado `manual/index.html`.
+
+---
+
 ## [0.16.0] — 2026-12-07 — Fase Beta: importação CSV/XLSX, recuperação Admin Master e governança
 
 ### Adicionado

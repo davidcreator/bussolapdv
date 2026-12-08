@@ -447,7 +447,7 @@ class BarraLateral(QFrame):
         # comprido saía cortado na borda: com o rótulo elástico vira "Loja de Demo…".
         self.rotulo_marca = RotuloElastico(nome_loja)
         self.rotulo_marca.setObjectName("marcaNome")
-        self.rotulo_versao_marca = QLabel("PDV · beta")
+        self.rotulo_versao_marca = QLabel("PDV · offline")
         self.rotulo_versao_marca.setObjectName("marcaVersao")
         textos_marca = QVBoxLayout()
         textos_marca.setContentsMargins(0, 0, 0, 0)

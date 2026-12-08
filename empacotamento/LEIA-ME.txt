@@ -7,8 +7,8 @@ Atalho "Bússola Sistema PDV" no menu Iniciar, ou o arquivo BussolaPDV.exe
 nesta pasta.
 
 Na primeira execução o programa pede o nome da loja e cria o Admin Master
-(usuário dono da instalação). Guarde a senha: ela não pode ser recuperada,
-apenas redefinida por outro Admin Master.
+(usuário dono da instalação). Guarde a senha em local seguro. Em caso de perda,
+há recuperação local auditada via terminal: `bussola recuperar-master`.
 
 Onde ficam os dados
 -------------------

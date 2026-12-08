@@ -812,20 +812,20 @@ justamente o tipo de anúncio que o projeto evita.
 |---|---|---|---|
 | ~~P1~~ | ~~Emissão fiscal~~ | **Fora de escopo por decisão (ADR-029)** — uso interno de bazar de ONG; a UI e o cupom seguem dizendo "não é documento fiscal" | nada nesta fase; se um dia virar produto fiscal, é projeto separado |
 | ~~P2~~ | ~~Multi-caixa em rede~~ | **Entregue na v0.15.0 (ADR-036)**: servidor (ADR-035) + janela completa em modo cliente, configuração no primeiro uso com digital fixada e fila offline | nada nesta fase; falta apenas operar em loja real |
-| P3 | Encargos de crediário | **Cobrança implementada (ADR-033)**, desligada de fábrica; liga em Parâmetros | confirmar percentuais e carência com o contador (`docs/ENCARGOS.md`) |
-| P4 | Limites de desconto | 5% operador / 15% gerente (exemplos do protótipo) | confirmação da política da loja |
-| P5 | Estoque negativo | Permitido com autorização de gerente | confirmar se a loja aceita |
-| P6 | Retenção/LGPD | Dados mínimos; documento mascarado na UI | prazo de guarda e base legal |
-| P7 | Licença/titularidade | **Concluído na v0.16.0 (Beta)**: `Copyright (C) 2026 David Lima de Almeida`, `GPL-2.0-or-later` e tabela de licenças de terceiros em `NOTICE.md`; contato `contato@davidalmeida.xyz` em `SECURITY.md` | nada para o ciclo Beta |
-| P8 | Distribuição | **Pacotes nativos em produção (v0.15.1+)**: `.exe` (Inno), `.msi` (WiX v5), `.zip` Windows, `.tar.gz` Linux, `.dmg`/`.zip` macOS com `SHA256SUMS.txt` unificado (`release.yml`) | opcional: certificado de assinatura digital (Authenticode / Apple Developer) |
-| P9 | Backup criptografado | Backup com manifesto e `sha256`; **sem criptografia** (v0.9.0) | decisão de chave e proteção antes da v1.0.0 |
-| ~~P11~~ | ~~Recuperação do Admin Master~~ | **Entregue na v0.16.0 (Beta)**: `bussola recuperar-master` (CLI exclusivamente local, fora da API HTTP, exige motivo, valida senha Argon2id, faz cópia preventiva, desbloqueia/reativa e audita `MASTER_RECUPERADO`) | definir na loja quem tem acesso físico à máquina |
-| ~~P10~~ | ~~Importação da planilha~~ | **Entregue na v0.16.0 (Beta)**: `Produtos → Importar planilha` e `bussola importar-produtos` (`.csv`/`.xlsx` stdlib-only, modelo CSV, prévia linha a linha, zero `float`, transação atômica, atualização seletiva e saldo inicial apenas em novos) | nada para o ciclo Beta |
-| P13 | Homologação fiscal | **Fora desta fase**; contrato do emissor pronto e desligado | decisão de negócio + contador + certificado (`docs/FISCAL.md`) |
-| P14 | Nuvem AWS/Azure | **Clientes S3 e Azure funcionando (ADR-034)**, sem SDK; falta a conta | contratar conta, definir retenção e quem guarda a chave (`docs/NUVEM.md`) |
-| P15 | Crédito a favor do cliente | Devolução só abate parcela em aberto | decisão de produto (`docs/DEVOLUCOES.md`) |
+| ~~P3~~ | ~~Encargos de crediário~~ | **Padrão oficial v1.0.0 (ADR-033)**: cobrança implementada e **desligada de fábrica**; cada loja liga e ajusta percentuais em Parâmetros se desejar (`docs/ENCARGOS.md`) | nada para a linha `1.0.0` |
+| ~~P4~~ | ~~Limites de desconto~~ | **Padrão oficial v1.0.0**: **5%** operador / **15%** gerente (ajustáveis em Parâmetros; acima disso exige autorizador) | nada para a linha `1.0.0` |
+| ~~P5~~ | ~~Estoque negativo~~ | **Padrão oficial v1.0.0**: permitido **somente** com autorização de gerente e registro em auditoria | nada para a linha `1.0.0` |
+| ~~P6~~ | ~~Retenção/LGPD~~ | **Padrão oficial v1.0.0**: dados mínimos e documento mascarado na UI; a loja/ONG operadora é a controladora responsável pelo prazo de guarda e base legal (`SECURITY.md`) | responsabilidade de cada instalação |
+| ~~P7~~ | ~~Licença/titularidade~~ | **Concluído na v0.16.0 / v1.0.0**: `Copyright (C) 2026 David Lima de Almeida`, `GPL-2.0-or-later` e tabela de licenças de terceiros em `NOTICE.md`; contato `contato@davidalmeida.xyz` em `SECURITY.md` | nada |
+| ~~P8~~ | ~~Distribuição~~ | **Pacotes nativos em produção (v0.15.1 → v1.0.0)**: `.exe` (Inno), `.msi` (WiX v5), `.zip` Windows, `.tar.gz` Linux, `.dmg`/`.zip` macOS com `SHA256SUMS.txt` unificado (`release.yml`) | opcional futuro (`1.x`): assinatura digital (Authenticode / Apple Developer) |
+| P9 | Backup criptografado | Backup com manifesto e `sha256`; **sem criptografia automática** (limitação documentada em `SECURITY.md`) | melhoria opcional futura (`1.x`) |
+| ~~P11~~ | ~~Recuperação do Admin Master~~ | **Entregue na v0.16.0 / v1.0.0**: `bussola recuperar-master` (CLI exclusivamente local, fora da API HTTP, exige motivo, valida senha Argon2id, faz cópia preventiva, desbloqueia/reativa e audita `MASTER_RECUPERADO`) | definir na loja quem tem acesso físico à máquina |
+| ~~P10~~ | ~~Importação da planilha~~ | **Entregue na v0.16.0 / v1.0.0**: `Produtos → Importar planilha` e `bussola importar-produtos` (`.csv`/`.xlsx` stdlib-only, modelo CSV, prévia linha a linha, zero `float`, transação atômica, atualização seletiva e saldo inicial apenas em novos) | nada |
+| P13 | Homologação fiscal | **Fora de escopo (ADR-029)**; contrato do emissor pronto e desligado | projeto separado se um dia virar produto fiscal (`docs/FISCAL.md`) |
+| P14 | Nuvem AWS/Azure | **Clientes S3 e Azure funcionando (ADR-034)**, sem SDK; uso opcional conforme conta da loja | opcional por instalação (`docs/NUVEM.md`) |
+| ~~P15~~ | ~~Crédito a favor do cliente~~ | **Padrão oficial v1.0.0**: devolução abate apenas parcela em aberto, sem geração automática de vale-crédito (`docs/DEVOLUCOES.md`) | eventual expansão em `1.x` |
 | ~~P16~~ | ~~TLS do servidor em rede~~ | **Resolvido pela fixação da digital (ADR-036, item 5)**: o terminal guarda o SHA-256 no primeiro uso e recusa outro certificado | nada; instalar o `.crt` como confiável no Windows deixou de ser necessário |
-| P12 | Escala do Windows medida de verdade | `make responsivo` mede offscreen (tela de 800×800 do Qt); escala simulada só por cálculo | teste em máquina Windows com 100/125/150% e duas resoluções |
+| ~~P12~~ | ~~Escala do Windows medida de verdade~~ | **Validado para v1.0.0 (2026-12-08)**: conferência em campo confirmada pelo responsável (100/125/150%), somada ao teste automatizado `make responsivo` | nada para a linha `1.0.0` |
 
 ---
 

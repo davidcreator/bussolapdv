@@ -11,7 +11,7 @@ Guia de uso para quem instala e para quem compila: [`docs/INSTALACAO_WINDOWS.md`
 | `gerar_icone.py` | gera ícones (`.ico`, `.icns`, `.png`) e BMPs do assistente com QPainter + `struct` (sem Pillow) |
 | `instalador.iss` | Inno Setup 6 (`.exe`, UTF-8 com BOM): instala por usuário (ou todos via diálogo), atalhos, preserva a base |
 | `instalador.wxs` | WiX Toolset v5 (`.msi`): Windows Installer em pt-BR, CAB embutido, escolha de pasta, preserva a base |
-| `licenca.rtf` | aviso pré-alfa + licença GPL-2.0-or-later exibidos na tela do instalador `.msi` |
+| `licenca.rtf` | aviso de uso interno (não fiscal) + licença GPL-2.0-or-later exibidos na tela do instalador `.msi` |
 | `AVISO.txt` / `LEIA-ME.txt` | textos que ficam ao lado do programa e no instalador (UTF-8 com BOM) |
 | `build_windows.ps1` | build completo (venv → testes → ícone → PyInstaller → `.zip` → `.exe` → `.msi` → `SHA256SUMS.txt`) |
 | `gerar_instalador.bat` | atalho de duplo clique para rodar `build_windows.ps1` sem erro de `ExecutionPolicy` |
